@@ -5,49 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>תרגול למבחנים</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--fg:#1d2230;--mut:#667;--ac:#2f5bd3;--bd:#e2e5ee}
-@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1e2129;--fg:#e8eaf0;--mut:#9aa;--ac:#7fa2ff;--bd:#2e323d}}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.6rem;margin:.2em 0 .8em}
-section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:16px}
-h2{font-size:1.25rem;margin:0 0 .4em}
-h3{font-size:1rem;margin:.9em 0 .3em;color:var(--mut)}
-ul{list-style:none;margin:0;padding:0}
-li{margin:.25em 0}
-.d{font-weight:400;font-size:.9em;margin-inline-start:.4em}
-a{color:var(--ac);text-decoration:none;font-weight:600}
-a:hover{text-decoration:underline}
+:root{--bg:#f3f4f8;--card:#fff;--fg:#1d2230;--mut:#5d6475;--bd:#e2e5ee;
+  --nili:#c2417a;--nili-soft:#fbe7f0;--alon:#2f6fd3;--alon-soft:#e3edfc;
+  --sec-bg:#eef0f5;--sec-fg:#2b3140;--on-k:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121419;--card:#1d2028;--fg:#eceef3;--mut:#a3a9b6;--bd:#2c303a;
+  --nili:#f07aac;--nili-soft:#3a2230;--alon:#7aa7ff;--alon-soft:#1f2b42;
+  --sec-bg:#2a2e38;--sec-fg:#dfe3ea;--on-k:#12141a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.7rem;margin:.1em 0 .9em}
+.kid{margin-bottom:28px}
+.kid h2{font-size:1.35rem;margin:0 0 12px;padding:8px 14px;border-radius:12px;color:var(--on-k);background:var(--k)}
+.nili{--k:var(--nili);--ks:var(--nili-soft)}
+.alon{--k:var(--alon);--ks:var(--alon-soft)}
+.test{background:var(--card);border:1px solid var(--bd);border-inline-start:6px solid var(--k);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.test h3{font-size:1.1rem;margin:0}
+.date{flex:none;font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--ks);color:var(--k)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-block;padding:8px 16px;border-radius:10px;font-weight:600;text-decoration:none;font-size:1rem}
+.links a.p{background:var(--k);color:var(--on-k)}
+.links a.s{background:var(--sec-bg);color:var(--sec-fg);border:1px solid var(--bd)}
+.links a:active{opacity:.8}
 </style>
 </head>
 <body>
 <main>
 <h1>תרגול למבחנים</h1>
 
-<section>
+<section class="kid nili">
 <h2>נילי</h2>
-<h3>מדעים – מערכות טכנולוגיות <span class="d"><bdi dir="ltr">23.12.26</bdi></span></h3>
-<ul><li><a href="nili-tech-systems-practice.html">תרגול</a></li><li><a href="nili-tech-systems-study.html">דף לימוד</a></li></ul>
-<h3>תנ״ך – ספר יהושע <span class="d"><bdi dir="ltr">13.12.26</bdi></span></h3>
-<ul><li><a href="nili-bible-practice.html">תרגול</a></li><li><a href="nili-bible-summary.html">סיכום</a></li></ul>
-<h3>מדעים – אנרגיה <span class="d"><bdi dir="ltr">21.11.26</bdi></span></h3>
-<ul><li><a href="nili-science-practice.html">תרגול</a></li><li><a href="nili-science-study.html">דף לימוד</a></li></ul>
-<h3>מתמטיקה <span class="d"><bdi dir="ltr">16.11.26</bdi></span></h3>
-<ul><li><a href="nili-math-practice.html">תרגול</a></li></ul>
-<h3>אנגלית <span class="d"><bdi dir="ltr">11.11.26</bdi></span></h3>
-<ul><li><a href="nili-english-practice.html">תרגול</a></li></ul>
+
+<div class="test"><div class="top"><h3>מדעים – מערכות טכנולוגיות</h3><span class="date"><bdi dir="ltr">23.12.26</bdi></span></div>
+<div class="links"><a class="p" href="nili-tech-systems-practice.html">תרגול</a><a class="s" href="nili-tech-systems-study.html">דף לימוד</a></div></div>
+
+<div class="test"><div class="top"><h3>תנ״ך – ספר יהושע</h3><span class="date"><bdi dir="ltr">13.12.26</bdi></span></div>
+<div class="links"><a class="p" href="nili-bible-practice.html">תרגול</a><a class="s" href="nili-bible-summary.html">סיכום</a></div></div>
+
+<div class="test"><div class="top"><h3>מדעים – אנרגיה</h3><span class="date"><bdi dir="ltr">21.11.26</bdi></span></div>
+<div class="links"><a class="p" href="nili-science-practice.html">תרגול</a><a class="s" href="nili-science-study.html">דף לימוד</a></div></div>
+
+<div class="test"><div class="top"><h3>מתמטיקה</h3><span class="date"><bdi dir="ltr">16.11.26</bdi></span></div>
+<div class="links"><a class="p" href="nili-math-practice.html">תרגול</a></div></div>
+
+<div class="test"><div class="top"><h3>אנגלית</h3><span class="date"><bdi dir="ltr">11.11.26</bdi></span></div>
+<div class="links"><a class="p" href="nili-english-practice.html">תרגול</a></div></div>
 </section>
 
-<section>
+<section class="kid alon">
 <h2>אלון</h2>
-<h3>פיזיקה – תאוצה <span class="d"><bdi dir="ltr">20.12.26</bdi></span></h3>
-<ul><li><a href="alon-acceleration-test.html">מבחן לדוגמה</a></li></ul>
-<h3>תנ״ך <span class="d"><bdi dir="ltr">2.12.26</bdi></span></h3>
-<ul><li><a href="alon-bible-practice-v2.html">תרגול (גרסה 2)</a></li><li><a href="alon-bible-practice.html">תרגול (גרסה 1)</a></li><li><a href="alon-bible-summary.html">סיכום</a></li></ul>
-<h3>פיזיקה – פרקים <bdi dir="ltr">4–8</bdi> <span class="d"><bdi dir="ltr">14.11.26</bdi></span></h3>
-<ul><li><a href="alon-physics-practice.html">תרגול</a></li></ul>
-<h3>מתמטיקה <span class="d"><bdi dir="ltr">10.11.26</bdi></span></h3>
-<ul><li><a href="alon-math-practice.html">תרגול</a></li></ul>
+
+<div class="test"><div class="top"><h3>פיזיקה – תאוצה</h3><span class="date"><bdi dir="ltr">20.12.26</bdi></span></div>
+<div class="links"><a class="p" href="alon-acceleration-test.html">מבחן לדוגמה</a></div></div>
+
+<div class="test"><div class="top"><h3>תנ״ך</h3><span class="date"><bdi dir="ltr">2.12.26</bdi></span></div>
+<div class="links"><a class="p" href="alon-bible-practice-v2.html">תרגול</a><a class="s" href="alon-bible-summary.html">סיכום</a></div></div>
+
+<div class="test"><div class="top"><h3>פיזיקה – פרקים <bdi dir="ltr">4–8</bdi></h3><span class="date"><bdi dir="ltr">14.11.26</bdi></span></div>
+<div class="links"><a class="p" href="alon-physics-practice.html">תרגול</a></div></div>
+
+<div class="test"><div class="top"><h3>מתמטיקה</h3><span class="date"><bdi dir="ltr">10.11.26</bdi></span></div>
+<div class="links"><a class="p" href="alon-math-practice.html">תרגול</a></div></div>
 </section>
 </main>
 </body>
