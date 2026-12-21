@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מתכוננות למבחן באנגלית</title>
+<style>:root{
+  --paper:#FAFBFD; --grid:#E4EAF2; --ink:#1D2A44; --soft:#5B6782; --pen:#0E7A6B;
+  --mark:#FFD0DF; --ok:#16815A; --okbg:#E3F5EC; --bad:#C23B32; --badbg:#FBE7E5; --card:#FFFFFF; --fill:#EEF2FA; --line:#CBD5E4; --btn:#FFFFFF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --paper:#141A26; --grid:#1E2636; --ink:#E7ECF5; --soft:#9AA6BE; --pen:#5FD6C2;
+  --mark:#6A2A40; --ok:#5FD3A0; --okbg:#173327; --bad:#FF8A80; --badbg:#3A1E1C; --card:#1A2131; --fill:#232C40; --line:#33405A; --btn:#0E1530;
+  color-scheme: dark;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Rubik","Assistant","Heebo","Segoe UI","Arial Hebrew",Arial,sans-serif;
+  color:var(--ink); background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px);
+  background-size:100% 30px; line-height:1.7; font-size:18px; word-spacing:.05em;
+}
+#app{max-width:760px; margin:0 auto; padding:28px 18px 60px}
+h1{font-size:2.2rem; line-height:1.2; margin:.2em 0 .3em; text-wrap:balance}
+h1::after{content:""; display:block; width:5.5em; height:.35em; background:var(--mark); margin-top:-.45em; margin-inline-start:-.15em; position:relative; z-index:-1}
+h2{font-size:1.2rem; margin:1.6em 0 .4em}
+.lead{color:var(--soft); margin:0 0 1.2em}
+button{font:inherit; cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+.primary{background:var(--pen); color:var(--btn); border:0; border-radius:10px; padding:.55em 1.3em; font-weight:600}
+.secondary{background:transparent; color:var(--pen); border:2px solid var(--pen); border-radius:10px; padding:.45em 1.1em; font-weight:600}
+.link{background:none; border:0; color:var(--pen); padding:0; text-decoration:underline; text-underline-offset:3px}
+.row-tools{display:flex; gap:1.2em; margin-bottom:.5em; font-size:.95rem}
+.topics{display:grid; gap:10px}
+.topic{background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px 16px}
+.topic:has(.tcb:checked){border-color:var(--pen); box-shadow:inset -4px 0 0 var(--pen)}
+
+.tmain{display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"c n p" "c d p"; column-gap:14px; align-items:center; cursor:pointer}
+.tcb{grid-area:c; width:22px; height:22px; accent-color:var(--pen)}
+.subs{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); padding-inline-start:36px}
+.subs.off{opacity:.45}
+.subs-l{font-size:.85rem; color:var(--soft)}
+.chip{cursor:pointer}
+.chip input{position:absolute; opacity:0; width:1px; height:1px}
+.chip span{display:inline-block; padding:3px 12px; border-radius:20px; border:1.5px solid var(--line); font-size:.92rem; background:var(--card)}
+.chip small{color:var(--soft)}
+.chip input:checked + span{background:var(--pen); border-color:var(--pen); color:var(--btn)}
+.chip input:checked + span small{color:inherit; opacity:.85}
+.chip input:focus-visible + span{outline:3px solid var(--pen); outline-offset:2px}
+.chip input:disabled + span{cursor:default}
+.avail{font-size:.9rem; color:var(--soft); margin:0}
+.primary:disabled{opacity:.45; cursor:default}
+.tname{grid-area:n; font-weight:600}
+.tnote{grid-area:d; color:var(--soft); font-size:.88rem; line-height:1.3}
+.tprog{grid-area:p; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:.8rem; color:var(--soft)}
+.bar{display:block; width:90px; height:7px; background:var(--grid); border-radius:4px; overflow:hidden}
+.bar i{display:block; height:100%; background:var(--ok)}
+.opts{display:flex; flex-wrap:wrap; gap:1.5em; align-items:center; margin:1.3em 0}
+select{font:inherit; padding:.2em .4em; border-radius:8px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); margin-inline-start:.4em}
+.chk input{width:18px; height:18px; accent-color:var(--pen); vertical-align:middle}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:1em}
+.reset{margin-top:2.5em; font-size:.85rem}
+
+.top{display:flex; justify-content:space-between; align-items:center; font-size:.95rem; color:var(--soft)}
+.progress{height:8px; background:var(--grid); border-radius:4px; overflow:hidden; margin:10px 0 18px}
+.progress i{display:block; height:100%; background:var(--pen); transition:width .3s}
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:22px 22px 26px}
+.meta{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; font-size:.82rem}
+.tag{background:var(--mark); color:var(--ink); padding:1px 10px; border-radius:20px; font-weight:600}
+.src{color:var(--soft)}
+.ctx{background:var(--fill); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:.97rem}
+.q{font-size:1.15rem; font-weight:500; margin-bottom:16px}
+.m{font-family:"Cambria Math","Times New Roman",serif; font-size:1.08em; white-space:nowrap; unicode-bidi:isolate; padding:0 .1em}
+.m sup{font-size:.65em; line-height:0}
+.fr{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 .15em; line-height:1.15}
+.fr .nu{border-bottom:1.5px solid currentColor; padding:0 .2em}
+.fr .de{padding:0 .2em}
+.ov{border-top:1.5px solid currentColor; padding-top:.05em}
+.data{direction:ltr; text-align:center; font-size:1.1rem; background:var(--card); border:1.5px dashed var(--line); border-radius:8px; padding:6px 12px; margin:8px auto 4px; width:fit-content; max-width:100%}
+.tw{overflow-x:auto; margin:10px 0}
+table{border-collapse:collapse; margin:0 auto; background:var(--card)}
+th,td{border:1.5px solid var(--line); padding:4px 12px; text-align:center}
+th{background:var(--fill); font-weight:600; font-size:.92rem}
+td{font-variant-numeric:tabular-nums}
+.two{display:flex; flex-wrap:wrap; gap:16px; justify-content:center}
+.two .tw{margin:6px 0}
+.items{margin:.4em 0; padding-inline-start:1.2em}
+.fig{display:block; width:200px; max-width:60%; margin:4px auto 10px; color:var(--ink)}
+.fig .lb{font:600 16px "Times New Roman",serif; fill:currentColor}
+.fig .dim{font:14px "Times New Roman",serif; fill:var(--pen)}
+.answer{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+#ans{font:inherit; font-size:1.25rem; width:9em; padding:.35em .6em; border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); text-align:center}
+#ans.right{border-color:var(--ok); background:var(--okbg)} #ans.wrong{border-color:var(--bad); background:var(--badbg)}
+.unit{font-weight:500}
+.choices{display:grid; gap:8px}
+.choice{display:flex; align-items:center; gap:12px; text-align:start; background:var(--card); color:var(--ink); border:1.5px solid var(--line); border-radius:10px; padding:10px 14px}
+.choice:hover:not(:disabled){border-color:var(--pen)}
+.choice:disabled{cursor:default}
+.choice .letter{flex:none; width:1.8em; height:1.8em; border-radius:50%; display:grid; place-items:center; background:var(--fill); font-weight:600; font-size:.9rem}
+.choice.right{border-color:var(--ok); background:var(--okbg)} .choice.wrong{border-color:var(--bad); background:var(--badbg); opacity:1}
+#fb p{margin:14px 0 4px; font-weight:600}
+.yes{color:var(--ok)} .no{color:var(--bad)} .warn{color:var(--soft)}
+.exp{margin:10px 0 16px; padding:10px 14px; border-inline-start:4px solid var(--mark); background:var(--fill); border-radius:6px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+.end .big{font-size:3rem; font-weight:700; margin:0; line-height:1.2}
+.wl{padding-inline-start:1.2em} .wl li{margin-bottom:.6em} .wl .src{display:block; font-size:.8rem}
+@media (max-width:520px){ body{font-size:17px} .card{padding:16px} .tprog .bar{width:60px} h1{font-size:1.8rem} }
+@media (prefers-reduced-motion:reduce){ .progress i{transition:none} }
+
+.en{unicode-bidi:isolate; direction:ltr}
+.word{font-size:1.9rem; font-weight:700; margin:.2em 0 .1em; text-align:center}
+.word[lang=en]{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; letter-spacing:.01em}
+.sent{font-size:1.25rem; margin:.4em 0; padding:8px 14px; background:var(--fill); border-radius:8px; text-align:left; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.passage{text-align:left; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; font-size:1rem; line-height:1.65; background:var(--fill); border-radius:10px; padding:12px 16px; margin-bottom:16px; max-height:340px; overflow-y:auto}
+.passage p{margin:.3em 0 .7em} .ptitle{font-weight:700; color:var(--pen); margin-bottom:.3em}
+.blank{display:inline-block; min-width:3.2em; border-bottom:2px solid currentColor; margin:0 .15em; vertical-align:baseline}
+.audio{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px}
+.play{font-size:1.1rem}
+.script{flex-basis:100%; font-size:.9rem; color:var(--soft)} .script div{color:var(--ink); padding:6px 0; text-align:left}
+.hear{font-size:.95rem; display:inline-block}
+.note{background:var(--mark); padding:8px 12px; border-radius:8px; font-size:.95rem}
+.hint{font-size:.85rem; color:var(--soft); margin:.4em 0 0}
+.also{font-size:.9rem; color:var(--soft); font-weight:400 !important}
+#ans{width:14em}
+#ans::placeholder{color:var(--soft); opacity:.7}
+.choice span[dir=auto]{flex:1; text-align:right}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ===== markup ===== */
+function M(t){
+  return (t||'').replace(/⟪([\s\S]+?)⟫/g,(m,s)=>`<span dir="ltr" lang="en" class="en">${s}</span>`)
+                .replace(/___/g,'<span class="blank" aria-label="blank">&nbsp;</span>');
+}
+function P(title,html){ return `<div class="passage" dir="ltr" lang="en">${title?`<div class="ptitle">${title}</div>`:''}${html}</div>`; }
+
+/* ===== topics & filters ===== */
+const TOPICS=[
+  {id:'vocab', name:'אוצר מילים', note:'קריאה, תרגום וכתיבה של המילים מהספר',
+   filters:[
+     {key:'list', label:'רשימות', chips:[
+       {id:'wp1',name:'In the classroom 1'},{id:'wp2',name:'In the classroom 2'},
+       {id:'p1',name:'Part 1 – New Words'},{id:'p2',name:'Part 2 – New Words'},
+       {id:'adj',name:'מילים לתיאור'},{id:'txt',name:'מילים מהטקסטים'}]},
+     {key:'skill', label:'סוג תרגול', chips:[
+       {id:'read',name:'קריאה: אנגלית ← עברית'},{id:'toHe',name:'כתיבה בעברית'},
+       {id:'toEn',name:'עברית ← אנגלית'},{id:'spell',name:'כתיבה באנגלית (איות)'}]}]},
+  {id:'gram', name:'דקדוק: ⟪be⟫ ו-⟪have / has⟫', note:'⟪am / is / are⟫, שלילה, שאלות, ⟪have / has⟫',
+   filters:[{key:'g', label:'נושא', chips:[{id:'be',name:'am / is / are'},{id:'neg',name:'שלילה ושאלות'},{id:'have',name:'have / has'},{id:'mix',name:'משולב ותרגום'}]}]},
+  {id:'read', name:'הבנת הנקרא', note:'הטקסטים מהספר ומשפטים לתרגום',
+   filters:[{key:'txt', label:'טקסט', chips:[
+     {id:'email',name:'Haruki’s email'},{id:'tokyo',name:'Things to do in Tokyo'},{id:'monk',name:'Snow Monkeys'},
+     {id:'dorit',name:'Dorit’s email'},{id:'dialog',name:'Haruki and Jake'},{id:'sent',name:'משפטים וצירופים'}]}]},
+  {id:'listen', name:'הבנת הנשמע', note:'המחשב מקריא – או שאבא מקריא',
+   filters:[{key:'l', label:'סוג', chips:[{id:'lw',name:'מילים'},{id:'ls',name:'משפטים'},{id:'lt',name:'קטעי שמע'}]}]},
+];
+
+const Q=[];
+function add(o){ Q.push(o); }
+function MC(id,t,f,src,q,opts,ans,exp,x){ add(Object.assign({id,t,f,src,q,opts,ans,exp,type:'mc'},x||{})); }
+function TX(id,t,f,src,q,accept,lang,exp,x){ add(Object.assign({id,t,f,src,q,accept,lang,exp,type:'text'},x||{})); }
+
+/* ===== VOCABULARY ===== */
+const LISTS={
+ wp1:{src:'Word Power 1', words:[
+  ['below',['למטה','מתחת','להלן']],['complete',['להשלים','השלם','השלימי','לסיים']],['dictionary',['מילון']],
+  ['find out',['לגלות','גלה','לברר']],['instructions',['הוראות','הנחיות']],['opposite',['הפך','ההפך','הפוך','מנוגד','ניגוד']],
+  ['raise',['להרים','הרם','להעלות']],['repeat',['לחזור על','לחזור','חזור על','לחזור שוב']],['spell',['לאיית','איית']],
+  ['vocabulary',['אוצר מילים']]]},
+ wp2:{src:'Word Power 2', words:[
+  ['conversation',['שיחה']],['correct',['נכון','נכונה','תקין','צודק']],['describe',['לתאר','תאר']],['document',['מסמך']],
+  ['example',['דוגמה','דוגמא']],['first name',['שם פרטי']],['folder',['תיקייה','תיקיה','קלסר']],['guess',['לנחש','נחש','ניחוש']],
+  ['keyboard',['מקלדת']],['quiz',['בוחן','חידון','מבחן']],['surname',['שם משפחה']],['task',['משימה','מטלה']]]},
+ p1:{src:'Part 1 – New Words', words:[
+  ['afraid',['פוחד','פוחדת','מפחד','מפחדת','חושש','חוששת','מפוחד']],['glad',['שמח','שמחה']],['leave',['להשאיר','לעזוב','השאר']],
+  ['order',['להזמין','הזמן']],['team',['קבוצה','צוות','נבחרת']],['anything',['כל דבר','שום דבר','משהו']],
+  ['hit',['להכות','להרביץ','לפגוע']],['love',['לאהוב','אהבה','אוהב','אוהבת']],['pick',['לבחור','בחר','לקטוף']],
+  ['Dear',['היקר','היקרה','יקר','יקרה']],['island',['אי']],['million',['מיליון']],['popular',['פופולרי','פופולרית','פופולארי','אהוד']]]},
+ p2:{src:'Part 2 – New Words', words:[
+  ['about',['בערך','בקירוב']],['famous',['מפורסם','מפורסמת','ידוע','ידועה']],['reason',['סיבה']],['several',['כמה','אחדים','מספר']],
+  ['thousand',['אלף']],['clever',['חכם','חכמה','נבון','פיקח']],['mountain',['הר']],['return',['לחזור','לשוב']],['still',['עדיין','עוד']],
+  ['decide',['להחליט','החלט']],['nature',['טבע']],['saw',['ראה','ראתה','ראיתי','ראו']],['the cold',['הקור','קור']]]},
+ adj:{src:'Reading – words that describe', words:[
+  ['beautiful',['יפה','יפהפה','יפהפייה']],['careful',['זהיר','זהירה']],['dirty',['מלוכלך','מלוכלכת']],['funny',['מצחיק','מצחיקה']],
+  ['nice',['נחמד','נחמדה']],['sad',['עצוב','עצובה']],['big',['גדול','גדולה']],['clean',['נקי','נקייה','נקיה']],['fat',['שמן','שמנה']],
+  ['happy',['שמח','שמחה','מאושר','מאושרת']],['quiet',['שקט','שקטה']],['strong',['חזק','חזקה']],['busy',['עסוק','עסוקה']],
+  ['friendly',['ידידותי','ידידותית','חברותי']],['interesting',['מעניין','מעניינת']],['quick',['מהיר','מהירה','זריז']],['thin',['רזה','דק','דקה']]]},
+ txt:{src:'מילים שמוסברות בטקסטים', words:[
+  ['custom',['מנהג']],['exciting',['מלהיב','מלהיבה','מרגש','מרגשת']],['fur',['פרווה']],['copy',['להעתיק','לחקות','העתק']],
+  ['baseball',['כדור בסיס','בייסבול']]]},
+};
+const ALLW=[]; Object.entries(LISTS).forEach(([k,L])=>L.words.forEach(([en,he])=>ALLW.push({en,he,list:k})));
+function enAlts(en){ const a=[en.toLowerCase()]; if(en.startsWith('the ')) a.push(en.slice(4)); return a; }
+function distract(w,field){
+  const pool=ALLW.filter(x=>x.en!==w.en && !x.he.some(h=>w.he.includes(h)));
+  const same=pool.filter(x=>x.list===w.list), other=pool.filter(x=>x.list!==w.list);
+  const pick=shuffleCopy(same).concat(shuffleCopy(other)).slice(0,3);
+  return pick.map(x=>field==='he'?x.he[0]:x.en);
+}
+function shuffleCopy(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+ALLW.forEach((w,i)=>{
+  const src=LISTS[w.list].src, f={list:[w.list]};
+  add({id:`v${i}r`,t:'vocab',f:Object.assign({skill:['read']},f),src,type:'mc',
+    q:`מה פירוש המילה?<div class="word" dir="ltr" lang="en">${w.en}</div>`,hear:w.en,
+    gen:()=>{const o=[w.he[0]].concat(distract(w,'he')); return {opts:o,ans:0};},
+    exp:`⟪${w.en}⟫ = ${w.he.slice(0,3).join(', ')}`});
+  add({id:`v${i}h`,t:'vocab',f:Object.assign({skill:['toHe']},f),src,type:'text',lang:'he',
+    q:`כתבי בעברית:<div class="word" dir="ltr" lang="en">${w.en}</div>`,hear:w.en,accept:w.he,
+    exp:`⟪${w.en}⟫ = ${w.he.slice(0,3).join(', ')}`});
+  add({id:`v${i}e`,t:'vocab',f:Object.assign({skill:['toEn']},f),src,type:'mc',
+    q:`איך אומרים באנגלית?<div class="word">${w.he[0]}</div>`,
+    gen:()=>{const o=[w.en].concat(distract(w,'en')); return {opts:o,ans:0};},
+    exp:`${w.he[0]} = ⟪${w.en}⟫`});
+  add({id:`v${i}s`,t:'vocab',f:Object.assign({skill:['spell']},f),src,type:'text',lang:'en',
+    q:`כתבי באנגלית:<div class="word">${w.he[0]}</div>`,accept:enAlts(w.en),show:w.en,
+    exp:`${w.he[0]} = ⟪${w.en}⟫`,sayAfter:w.en});
+  /* listening – words */
+  add({id:`lw${i}d`,t:'listen',f:{l:['lw']},src:'הכתבה: '+src,type:'text',lang:'en',say:w.en,script:w.en,
+    q:'הקשיבי למילה וכתבי אותה באנגלית.',accept:enAlts(w.en),show:w.en,exp:`⟪${w.en}⟫ = ${w.he[0]}`});
+  add({id:`lw${i}m`,t:'listen',f:{l:['lw']},src:'שמיעה: '+src,type:'mc',say:w.en,script:w.en,
+    q:'הקשיבי למילה. מה הפירוש שלה?',gen:()=>{const o=[w.he[0]].concat(distract(w,'he')); return {opts:o,ans:0};},
+    exp:`⟪${w.en}⟫ = ${w.he[0]}`});
+});
+
+/* ===== GRAMMAR ===== */
+const G='דקדוק', BE=['am','is','are'], HV=['have','has'];
+const rule_be='<br>⟪I⟫ ← ⟪am⟫<br>⟪he / she / it⟫ ← ⟪is⟫<br>⟪we / you / they⟫ ← ⟪are⟫';
+const rule_hv='<br>⟪I / we / you / they⟫ ← ⟪have⟫<br>⟪he / she / it⟫ ← ⟪has⟫';
+[['I ___ eleven years old.',0,'I'],['My brother ___ tall.',1,'My brother = he'],['We ___ friends.',2,'We'],
+ ['The monkeys ___ in the hot pools.',2,'The monkeys = they'],['Tokyo ___ a big city.',1,'Tokyo = it'],['You ___ clever.',2,'You'],
+ ['It ___ cold in the mountains.',1,'It'],['Haruki and Lisa ___ friends.',2,'Haruki and Lisa = they'],['Their green tea ___ the best.',1,'The tea = it'],
+ ['I ___ afraid of lions.',0,'I'],['Snow monkeys ___ brown and gray.',2,'Snow monkeys = they'],['My teacher ___ nice.',1,'My teacher = he / she'],
+].forEach(([s,a,who],i)=>MC('gbe'+i,'gram',{g:['be']},G+' – am / is / are','השלימי:'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,BE,a,`⟪${who}⟫ ← ⟪${BE[a]}⟫. ${rule_be}`,{fixed:true}));
+[['My mom ___ a teacher.','is'],['The children ___ at school.','are'],['I ___ happy today.','am'],['The island ___ quiet.','is'],['You ___ my best friend.','are']]
+ .forEach(([s,a],i)=>TX('gbet'+i,'gram',{g:['be']},G+' – am / is / are','כתבי ⟪am⟫, ⟪is⟫ או ⟪are⟫:'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,[a],'en',rule_be));
+[['Lisa ___ short. She’s tall.',['isn’t','aren’t','am not'],0,'⟪Lisa = she⟫ ← ⟪isn’t⟫ (= ⟪is not⟫)'],
+ ['Ninjas ___ afraid of anything.',['isn’t','aren’t','am not'],1,'⟪Ninjas = they⟫ ← ⟪aren’t⟫ (= ⟪are not⟫)'],
+ ['I ___ from Japan. I’m from Israel.',['isn’t','aren’t','am not'],2,'⟪I⟫ ← ⟪am not⟫ (⟪I’m not⟫)'],
+ ['The ninja village ___ in Tokyo.',['isn’t','aren’t','am not'],0,'⟪It⟫ ← ⟪isn’t⟫'],
+ ['___ you from Japan?',['Am','Is','Are'],2,'שאלה: מעבירים את ⟪are⟫ להתחלה: ⟪You are… → Are you…?⟫'],
+ ['___ snow monkeys famous?',['Am','Is','Are'],2,'⟪snow monkeys = they⟫ ← ⟪Are⟫'],
+ ['___ Haruki at school today?',['Am','Is','Are'],1,'⟪Haruki = she⟫ ← ⟪Is⟫'],
+ ['___ I late?',['Am','Is','Are'],0,'⟪I⟫ ← ⟪Am⟫'],
+ ['Is the ice cream cold? Yes, it ___.',['is','are','am'],0,'תשובה קצרה: ⟪Yes, it is.⟫'],
+ ['Are you afraid of monkeys? No, I ___.',['’m not','isn’t','aren’t'],0,'⟪No, I’m not.⟫'],
+].forEach(([s,o,a,e],i)=>MC('gneg'+i,'gram',{g:['neg']},G+' – שלילה ושאלות','השלימי:'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,o,a,e,{fixed:true}));
+[['I am','I’m'],['She is','She’s'],['They are','They’re'],['It is not','It isn’t'],['We are not','We aren’t']]
+ .forEach(([l,s],i)=>MC('gsh'+i,'gram',{g:['neg']},G+' – צורות מקוצרות',`מה הצורה המקוצרת של ⟪${l}⟫?`,
+   [s].concat({0:['I’s','Im’'],1:['Shes’','She’re'],2:['Theyr’','They’s'],3:['It aren’t','Its’not'],4:['We isn’t','Were’nt']}[i]),0,`⟪${l}⟫ = ⟪${s}⟫`));
+[['I ___ black hair and brown eyes.',0,'I'],['She ___ brown hair and blue eyes.',1,'She'],['Snow monkeys ___ pink faces.',0,'Snow monkeys = they'],
+ ['Haruki’s sister ___ hats from every team.',1,'sister = she'],['We ___ a new teacher.',0,'We'],['The cat ___ a toy.',1,'The cat = it'],
+ ['My friends ___ a big dog.',0,'My friends = they'],['He ___ a million pens.',1,'He'],['You ___ a nice folder.',0,'You'],['It ___ green eyes.',1,'It'],
+ ['Dorit ___ a new computer.',1,'Dorit = she'],['They ___ lots of fur.',0,'They'],
+].forEach(([s,a,who],i)=>MC('ghv'+i,'gram',{g:['have']},G+' – have / has','השלימי:'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,HV,a,`⟪${who}⟫ ← ⟪${HV[a]}⟫. ${rule_hv}`,{fixed:true}));
+[['Dan ___ a dog.','has'],['We ___ two cats.','have'],['I ___ a dictionary.','have'],['My sister ___ a blue folder.','has']]
+ .forEach(([s,a],i)=>TX('ghvt'+i,'gram',{g:['have']},G+' – have / has','כתבי ⟪have⟫ או ⟪has⟫:'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,[a],'en',rule_hv));
+MC('ghr1','gram',{g:['have']},G+' – have / has','עם איזה מהמילים משתמשים ב-⟪has⟫?',['⟪he / she / it⟫','⟪I / you⟫','⟪we / they⟫'],0,rule_hv);
+MC('gbr1','gram',{g:['be']},G+' – am / is / are','איזו מילה הולכת תמיד עם ⟪I⟫?',['⟪am⟫','⟪is⟫','⟪are⟫'],0,rule_be);
+/* Karen – book p.18 ex.3 */
+const karen=P('Karen (Book p. 18, ex. 3)','This <b>1</b> ___ Karen. She <b>2</b> ___ 11 years old. She <b>3</b> ___ tall and thin. She <b>4</b> ___ blue eyes and brown hair. Karen <b>5</b> ___ a little sister. Her name <b>6</b> ___ Alma. Alma <b>7</b> ___ 9 years old. Karen and Alma <b>8</b> ___ a small dog. Its name <b>9</b> ___ Rex. The girls also <b>10</b> ___ a cat. Its name <b>11</b> ___ Tiger. Karen and Alma <b>12</b> ___ good friends. Rex and Tiger <b>13</b> ___ good friends too.');
+const KA=['is','is','is','has','has','is','is','have','is','have','is','are','are'], KO=['is','are','have','has'];
+KA.forEach((a,i)=>MC('gk'+i,'gram',{g:['mix']},'ספר עמ׳ 18, תרגיל 3',`מה המילה במקום מספר <b>${i+1}</b>?`,KO,KO.indexOf(a),
+  ['is'].includes(a)||a==='are'?'בתיאור (מי/מה/איך/גיל/שם) משתמשים ב-⟪be⟫. '+rule_be:'לבעלות (יש לה/להן) משתמשים ב-⟪have / has⟫. '+rule_hv,{ctx:karen,fixed:true}));
+[['היא בת 11.',['She is 11 years old.','She has 11 years old.','She are 11 years old.'],0,'בעברית אומרים "היא בת 11" בלי פועל, אבל באנגלית חייבים ⟪is⟫. ובגיל לא משתמשים ב-⟪has⟫!'],
+ ['יש לי כלב.',['I have a dog.','I has a dog.','I am a dog.'],0,'"יש לי" = ⟪I have⟫.'],
+ ['אנחנו חברות.',['We are friends.','We is friends.','We have friends.'],0,'"אנחנו" = ⟪we⟫ ← ⟪are⟫.'],
+ ['יש לו מיליון עטים.',['He has a million pens.','He have a million pens.','He is a million pens.'],0,'"יש לו" = ⟪he has⟫.'],
+ ['הקופים לא עצובים.',['The monkeys aren’t sad.','The monkeys isn’t sad.','The monkeys don’t sad.'],0,'רבים ← ⟪aren’t⟫.'],
+ ['האם את פוחדת?',['Are you afraid?','Is you afraid?','You afraid?'],0,'שאלה עם ⟪you⟫ ← ⟪Are you…?⟫'],
+].forEach(([h,o,a,e],i)=>MC('gtr'+i,'gram',{g:['mix']},G+' – תרגום','בחרי את התרגום הנכון:'+`<div class="word">${h}</div>`,o.map(x=>'⟪'+x+'⟫'),a,e));
+
+/* ===== READING ===== */
+const R='הבנת הנקרא – ';
+const email=P('Book p. 14','<p><b>To:</b> Lisa<br><b>Subject:</b> Trip to Tokyo</p><p>Dear Lisa,<br>I’m glad you are coming to visit me in Tokyo. It is an important city in Japan. We can do lots of fun things. I’m sending you some ideas. You can look at the pictures and read about them.</p><p>See you in three weeks. I can’t wait.</p><p>Your friend,<br>Haruki</p>');
+[['Who is writing the email?',['Haruki is writing to Lisa.','Lisa is writing to Haruki.'],0],
+ ['The email is about…',['a trip','a picture'],0],['Lisa and Haruki are…',['friends','neighbors'],0],
+ ['Where do the girls plan to meet?',['in Tokyo','in Israel','at a ninja village'],0],
+ ['When do the girls plan to meet?',['in three weeks','today','in three months'],0],
+ ['Which sentence shows how Haruki feels about Lisa’s trip?',['I’m glad you are coming to visit me in Tokyo.','It is an important city in Japan.','You can look at the pictures.'],0],
+].forEach(([q,o,a],i)=>MC('re'+i,'read',{txt:['email']},R+'ספר עמ׳ 14',`⟪${q}⟫`,o.map(x=>'⟪'+x+'⟫'),a,'',{ctx:email,fixed:i<3}));
+const tokyo=P('Things to do in Tokyo – by Haruki (Book p. 15)',
+ '<p><b>A. My favorite tea house</b><br>The tea house is in a beautiful garden. We don’t wear shoes in the tea house. We leave our shoes outside. We sit on the floor. It’s a custom (מנהג) in Japan. We can see how they make the tea. Their green tea is the best.</p>'+
+ '<p><b>B. A cool ice cream store</b><br>I love this ice cream store. The ice cream looks like animals. They have rabbits, chickens, dogs and bears. I always order the rabbit ice cream. You can pick anything you want.</p>'+
+ '<p><b>C. A baseball game</b><br>Baseball is a popular sport in Japan. The games are fun. People sing songs when their team hits the ball. They wear shirts and hats from their favorite team. I have a hat from a team called the Lions. My sister has hats from every baseball team in Japan.</p>'+
+ '<p><b>D. A ninja village</b><br>The ninja village is great. You wear ninja clothes and climb walls like a ninja. There’s also a ninja house. It’s fun to walk in the house and find special rooms. I think ninjas are exciting (מלהיבים)! They are strong. They aren’t afraid of anything. We need to ride a train to the ninja village. It isn’t in Tokyo. But the train is fun too.</p>');
+const TF=['⟪True⟫ – נכון','⟪False⟫ – לא נכון'];
+[['People sit…',['on the floor in the tea house.','the green tea.','shoes in the tea house.'],0],
+ ['Nobody wears…',['shoes in the tea house.','on the floor in the tea house.','the green tea.'],0],
+ ['Haruki likes…',['the green tea.','shoes in the tea house.','on the floor in the tea house.'],0],
+ ['Many people in Japan like…',['baseball','lions'],0],['People ___ at baseball games in Japan.',['sing songs','hit balls'],0],
+ ['Haruki’s sister has ___ from different teams.',['hats','shirts'],0],
+ ['What do you wear at the ninja village?',['ninja clothes','shoes','a baseball hat'],0],
+ ['What can you do in the ninja house?',['walk in the house and find special rooms','drink green tea','eat ice cream'],0],
+ ['How does Haruki plan to go to the ninja village?',['by train','by car','on foot'],0],
+].forEach(([q,o,a],i)=>MC('rt'+i,'read',{txt:['tokyo']},R+'ספר עמ׳ 16, תרגיל 5',`⟪${q}⟫`,o.map(x=>'⟪'+x+'⟫'),a,'',{ctx:tokyo}));
+[['The ice cream looks like animals.',0],['Haruki wants a dog.',1],['Haruki likes the rabbit ice cream.',0],['The ninja village is in Tokyo.',1],['Ninjas aren’t afraid of anything.',0]]
+ .forEach(([s,a],i)=>MC('rtf'+i,'read',{txt:['tokyo']},R+'ספר עמ׳ 16, תרגיל 5ב',`⟪${s}⟫`,TF,a,'',{ctx:tokyo,fixed:true}));
+const monk=P('Snow Monkeys (Book p. 21–22)',
+ '<p><b>A. What are snow monkeys?</b><br>Snow monkeys are special monkeys in Japan. They are brown and gray, and they have pink faces. They have lots of fur (פרווה) to keep them warm. They are the only monkeys in the world that can live in the cold. That’s the reason they are called snow monkeys.</p>'+
+ '<p>There are about one hundred thousand (100,000) snow monkeys in Japan. Many snow monkeys live in the snowy mountains. But not all of them. Some snow monkeys live in warm forests.</p>'+
+ '<p>Snow monkeys eat plants and fruit. In the snowy mountains, it’s hard to find food in the winter. Sometimes the monkeys come into towns and take food from people.</p>'+
+ '<p>Snow monkeys usually sleep in trees, but they also sleep on the ground. They don’t lie down when they sleep. They sit. In the winter, several snow monkeys sleep together to keep warm.</p>'+
+ '<p><b>B. Why are snow monkeys famous?</b><br>Many years ago, some snow monkeys saw people sitting in hot pools in the snowy mountains. The monkeys decided to copy (להעתיק) the people. They climbed into the hot pools and enjoyed the warm water. The snow monkeys liked the pools. They returned again and again. Today, the snow monkeys still go to the hot pools to keep warm in the winter. In the spring, summer and autumn, they go in the hot pools to swim, play and rest. They are famous because people like to watch them in the pools.</p>');
+[['What colors are snow monkeys?',['brown and gray, with pink faces','white and black','pink and green'],0],
+ ['Why are they called snow monkeys?',['They are the only monkeys that can live in the cold.','They like to eat snow.','They are white like snow.'],0],
+ ['How many snow monkeys live in Japan?',['about 100,000','about 1,000','about 1,000,000'],0],
+ ['How do snow monkeys get food in the winter?',['Sometimes they come into towns and take food from people.','They catch fish in the hot pools.','People bring them food every day.'],0],
+ ['Why did the monkeys begin to go into the hot pools?',['They saw people in the pools and decided to copy them.','They wanted to catch fish.','They were afraid of people.'],0],
+ ['Why do the monkeys like to go to the hot pools in the winter?',['to keep warm','to find food','to sleep'],0],
+ ['How do snow monkeys sleep in the winter?',['Several monkeys sit and sleep together.','Every monkey lies down alone.','They sleep in the hot pools.'],0],
+ ['Two places snow monkeys live in Japan:',['snowy mountains and warm forests','towns and islands','the sea and the beach'],0],
+ ['Two things snow monkeys eat:',['plants and fruit','fish and meat','ice cream and tea'],0],
+ ['Three things snow monkeys do in the hot pools:',['swim, play and rest','eat, read and sing','climb, cook and dance'],0],
+ ['Why are snow monkeys famous?',['People like to watch them in the pools.','They can talk.','They live on an island.'],0],
+].forEach(([q,o,a],i)=>MC('rm'+i,'read',{txt:['monk']},R+'ספר עמ׳ 22, תרגילים ⟪3–5⟫',`⟪${q}⟫`,o.map(x=>'⟪'+x+'⟫'),a,'',{ctx:monk}));
+[['All snow monkeys live in the mountains.',1],['Snow monkeys lie down when they sleep.',1],['Snow monkeys have lots of fur.',0],['The monkeys still go to the hot pools today.',0]]
+ .forEach(([s,a],i)=>MC('rmf'+i,'read',{txt:['monk']},R+'Snow Monkeys',`⟪${s}⟫`,TF,a,'',{ctx:monk,fixed:true}));
+const dorit=P('Book p. 17, ex. 2','<p><b>1</b> ___ Cool Games,</p><p>I <b>2</b> ___ your computer games. I want to <b>3</b> ___ the new police game. It is a <b>4</b> ___ computer game. I can’t find <b>5</b> ___ on your website. I looked at all the games. Can you help me find the new police game?</p><p>Thanks,<br>Dorit</p>');
+const DW=['anything','Dear','popular','love','order'];
+['Dear','love','order','popular','anything'].forEach((a,i)=>MC('rd'+i,'read',{txt:['dorit']},R+'ספר עמ׳ 17',`איזו מילה מתאימה למקום <b>${i+1}</b>?`,DW.map(x=>'⟪'+x+'⟫'),DW.indexOf(a),'',{ctx:dorit,fixed:true}));
+const dialog=P('Haruki and Jake (Book p. 13)','<p><b>Haruki:</b> Hi. I’m Haruki. I’m visiting your class.<br><b>Jake:</b> Hi, Haruki. I’m Jake. It’s nice to meet you.<br><b>Haruki:</b> It’s nice to meet you too.<br><b>Jake:</b> Where are you from?<br><b>Haruki:</b> I’m from Japan.<br><b>Jake:</b> Cool! You’ll like our school. What’s your favorite lesson at school?<br><b>Haruki:</b> English.<br><b>Jake:</b> My favorite lesson is art. What do you like to do after school?<br><b>Haruki:</b> I like to swim and play tennis.<br><b>Jake:</b> Do you want to play tennis after school today?<br><b>Haruki:</b> Yes. Thank you.<br><b>Jake:</b> Great. See you after school.</p>');
+[['Where is Haruki from?',['Japan','Israel','America'],0],['What is Haruki’s favorite lesson?',['English','art','math'],0],
+ ['What is Jake’s favorite lesson?',['art','English','music'],0],['What does Haruki like to do after school?',['swim and play tennis','play football','sing and dance'],0],
+ ['What do Haruki and Jake plan to do after school today?',['play tennis','swim','do homework'],0]]
+ .forEach(([q,o,a],i)=>MC('rj'+i,'read',{txt:['dialog']},R+'ספר עמ׳ 13',`⟪${q}⟫`,o.map(x=>'⟪'+x+'⟫'),a,'',{ctx:dialog}));
+[['I live on a quiet island.',['אני גרה על אי שקט.','אני גרה על הר שקט.','אני גרה באי מפורסם.']],
+ ['I’m afraid of lions.',['אני פוחדת מאריות.','אני אוהבת אריות.','אני שמחה בגלל האריות.']],
+ ['I’m glad I’m learning English.',['אני שמחה שאני לומדת אנגלית.','אני עצובה שאני לומדת אנגלית.','אני פוחדת ללמוד אנגלית.']],
+ ['I leave my shoes near my door.',['אני משאירה את הנעליים שלי ליד הדלת.','אני בוחרת נעליים ליד הדלת.','אני מזמינה נעליים לדלת.']],
+ ['I can hit a balloon with my head.',['אני יכולה להכות בלון עם הראש.','אני יכולה לבחור בלון עם הראש.','אני יכולה להרים בלון עם היד.']],
+ ['I have a million pens.',['יש לי מיליון עטים.','יש לי אלף עטים.','אני אוהבת עטים.']],
+ ['I play on a sports team.',['אני משחקת בקבוצת ספורט.','אני משחקת עם מקלדת.','אני רואה משחק ספורט.']],
+ ['My friends pick great birthday presents.',['החברים שלי בוחרים מתנות יום הולדת נהדרות.','החברים שלי מזמינים עוגת יום הולדת.','החברים שלי שוכחים את יום ההולדת שלי.']],
+].forEach(([e,o],i)=>MC('rs'+i,'read',{txt:['sent']},R+'ספר עמ׳ 16, Word Practice',`בחרי את התרגום הנכון:<div class="sent" dir="ltr" lang="en">${e}</div>`,o,0,''));
+[['several months',['כמה חודשים','הרבה שנים','אלף חודשים']],['still eating',['עדיין אוכלת','כבר אכלה','אוהבת לאכול']],['many reasons',['הרבה סיבות','הרבה הרים','הרבה דוגמאות']],
+ ['one thousand stars',['אלף כוכבים','מיליון כוכבים','כמה כוכבים']],['about four o’clock',['בערך בשעה ארבע','בדיוק בשעה ארבע','אחרי ארבע שעות']],
+ ['raise your hand',['הרימי את היד','שטפי את הידיים','תני יד']],['spell the word',['אייתי את המילה','חזרי על המילה','נחשי את המילה']],
+ ['find out the reason',['גלי את הסיבה','כתבי את הסיבה','שכחי את הסיבה']]]
+ .forEach(([e,o],i)=>MC('rp'+i,'read',{txt:['sent']},R+'צירופים מהספר',`מה פירוש הצירוף?<div class="sent" dir="ltr" lang="en">${e}</div>`,o,0,''));
+[['___ a mountain, a tree, a wall',['climb','meet','decide','return'],0],['___ famous people, your teacher, a new friend',['meet','climb','return','decide'],0],
+ ['___ what to do, where to go',['decide','climb','meet','return'],0],['___ home, to a city, to the lesson',['return','climb','meet','decide'],0]]
+ .forEach(([e,o,a],i)=>MC('rv'+i,'read',{txt:['sent']},R+'ספר עמ׳ 21, תרגיל 1',`איזה פועל מתאים לכל הצירופים?<div class="sent" dir="ltr" lang="en">${e}</div>`,o.map(x=>'⟪'+x+'⟫'),a,'',{fixed:true}));
+
+/* ===== LISTENING ===== */
+[['She has brown hair and blue eyes.','What color are her eyes?',['blue','brown','green'],0],
+ ['We are friends. We aren’t sisters.','What are they?',['friends','sisters','neighbors'],0],
+ ['The ninja village isn’t in Tokyo.','Where is the ninja village?',['It isn’t in Tokyo.','It’s in Tokyo.','It’s on an island.'],0],
+ ['I always order the rabbit ice cream.','What ice cream does she order?',['rabbit','dog','bear'],0],
+ ['My brother is afraid of lions.','Who is afraid of lions?',['my brother','my sister','my teacher'],0],
+ ['There are about one hundred thousand snow monkeys in Japan.','How many snow monkeys are there?',['about 100,000','about 1,000','about 1,000,000'],0],
+ ['Please open your folder and complete the task.','What do you need to open?',['your folder','your dictionary','the door'],0],
+ ['Haruki has a hat from a team called the Lions.','What does Haruki have?',['a hat','a shirt','a ball'],0],
+ ['I’m glad you are coming to visit me.','How does the speaker feel?',['glad','sad','afraid'],0],
+ ['Raise your hand and spell the word.','What do you need to raise?',['your hand','your head','your book'],0],
+].forEach(([s,q,o,a],i)=>MC('ls'+i,'listen',{l:['ls']},'הבנת הנשמע – משפטים','הקשיבי למשפט וענו:'+`<div class="sent" dir="ltr" lang="en">${q}</div>`,o.map(x=>'⟪'+x+'⟫'),a,'',{say:s,script:s}));
+const L1="Jake: Hi Lisa. How was your visit to the school in Japan? Lisa: It was great! The children learn English at school, like us. In Japan, the children wear special shoes in the school. They leave their other shoes near the door. Jake: Do they bring their lunch to school? Lisa: No, they don't. The school gives them a hot lunch, and they eat lunch in their classrooms with the teacher. Jake: Cool. Lisa: And after lunch, the children clean the classrooms. Everybody helps. Jake: That's a good idea!";
+[['The children learn English at school.',0],['The children wear special shoes at school.',0],['The children bring their lunch to school.',1],
+ ['The children eat lunch in their classrooms.',0],['The children clean the classrooms.',0]]
+ .forEach(([s,a],i)=>MC('lt1'+i,'listen',{l:['lt']},'קטע שמע 1 – Lisa and Jake (כמו ספר עמ׳ 18)','הקשיבי לשיחה. נכון או לא נכון?'+`<div class="sent" dir="ltr" lang="en">${s}</div>`,TF,a,'',{say:L1,script:L1,fixed:true}));
+const L2="Hi! I'm Tom. I'm twelve years old. I'm tall and thin. I have brown hair and green eyes. I have a little sister. Her name is Maya. She is eight years old. Maya has a cat. Its name is Snowy. Snowy is white and very clever. We live near the mountains. In the winter, it is very cold.";
+[['How old is Tom?',['12','8','10'],0],['What color are Tom’s eyes?',['green','blue','brown'],0],['What is his sister’s name?',['Maya','Snowy','Lisa'],0],
+ ['What color is the cat?',['white','brown','gray'],0],['Where do they live?',['near the mountains','on an island','in Tokyo'],0]]
+ .forEach(([q,o,a],i)=>MC('lt2'+i,'listen',{l:['lt']},'קטע שמע 2 – Tom','הקשיבי וענו:'+`<div class="sent" dir="ltr" lang="en">${q}</div>`,o.map(x=>'⟪'+x+'⟫'),a,'',{say:L2,script:L2}));
+const L3="Dear Grandma, I'm on a quiet island with my family. It is beautiful here, and the weather is warm. Every day we swim and play on the beach. My brother is afraid of the big fish in the sea! I'm glad we are here. Tomorrow we return home. Love, Noa.";
+[['Where is Noa?',['on an island','in the mountains','at school'],0],['What is the weather like?',['warm','cold','snowy'],0],
+ ['What do they do every day?',['swim and play on the beach','climb mountains','go to museums'],0],['Who is afraid of the big fish?',['her brother','Grandma','Noa'],0],
+ ['When do they return home?',['tomorrow','in three weeks','today'],0]]
+ .forEach(([q,o,a],i)=>MC('lt3'+i,'listen',{l:['lt']},'קטע שמע 3 – Noa’s letter','הקשיבי וענו:'+`<div class="sent" dir="ltr" lang="en">${q}</div>`,o.map(x=>'⟪'+x+'⟫'),a,'',{say:L3,script:L3}));
+
+/* ===== storage ===== */
+const KEY='englishPractice.v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(d){ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){} }
+let stats=load();
+
+/* ===== speech ===== */
+const HAS_TTS = typeof window!=='undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let voice=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  voice = vs.find(v=>v.localService && /en[-_]US/i.test(v.lang)) || vs.find(v=>v.localService) || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if(HAS_TTS){ try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){} }
+function speak(text,slow){
+  if(!HAS_TTS || !text) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; if(voice) u.voice=voice; u.rate=slow?0.6:0.85; speechSynthesis.speak(u);}catch(e){}
+}
+
+/* ===== answer checking ===== */
+function normEn(s){ return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:"]+/g,' ').replace(/\s+/g,' ').trim().replace(/^to /,''); }
+function normHe(s){ return String(s).replace(/[\u0591-\u05C7]/g,'').replace(/[״"׳'.,!?;:\-־]/g,' ').replace(/\s+/g,' ').trim(); }
+function lev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; const d=[...Array(m+1)].map((_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function checkText(q,val){
+  const N = q.lang==='he'?normHe:normEn, v=N(val);
+  const acc=q.accept.map(N);
+  if(acc.includes(v)) return 'ok';
+  if(v.length>=4 && acc.some(a=>lev(a,v)===1)) return 'near';
+  return 'no';
+}
+
+/* ===== UI ===== */
+const $=s=>document.querySelector(s);
+let session=null;
+const LET='אבגדה';
+
+function inFilter(q,t,sel){ return (t.filters||[]).every(g=>{ const s=sel[g.key]; return !s || (q.f[g.key]||[]).some(x=>s.includes(x)); }); }
+function topicDone(t){ return Q.filter(q=>q.t===t && stats[q.id] && stats[q.id].ok).length; }
+
+function renderHome(){
+  session=null; if(HAS_TTS) speechSynthesis.cancel();
+  const items=TOPICS.map(t=>{
+    const n=Q.filter(q=>q.t===t.id).length, d=topicDone(t.id);
+    const groups=(t.filters||[]).map(g=>`<div class="subs" data-t="${t.id}" data-key="${g.key}"><span class="subs-l">${g.label}:</span>`+
+      g.chips.map(c=>{ const k=Q.filter(q=>q.t===t.id && (q.f[g.key]||[]).includes(c.id)).length;
+        return `<label class="chip"><input type="checkbox" value="${c.id}" checked><span><bdi>${c.name}</bdi> <small>(${k})</small></span></label>`; }).join('')+'</div>').join('');
+    return `<div class="topic"><label class="tmain"><input type="checkbox" class="tcb" value="${t.id}" checked>
+      <span class="tname">${M(t.name)}</span><span class="tnote">${M(t.note)}</span>
+      <span class="tprog"><span class="bar"><i style="width:${n?Math.round(100*d/n):0}%"></i></span><span class="tnum">${d} מתוך ${n}</span></span></label>${groups}</div>`;
+  }).join('');
+  const wrong=Q.filter(q=>stats[q.id] && !stats[q.id].ok).length;
+  $('#app').innerHTML=`
+  <section class="home">
+    <h1>מתכוננות למבחן באנגלית</h1>
+    <p class="lead">בוחרים נושאים, עונים, ומקבלים תשובה מיד. אפשר לבחור בתוך כל נושא מה לתרגל.</p>
+    ${HAS_TTS?'':'<p class="note">בדפדפן הזה אין הקראה קולית. בשאלות השמע אפשר לפתוח את "הטקסט להקראה" ולבקש ממבוגר להקריא.</p>'}
+    <div class="row-tools"><button class="link" id="all">סמן הכול</button><button class="link" id="none">נקה הכול</button></div>
+    <div class="topics">${items}</div>
+    <div class="opts">
+      <label>כמה שאלות?
+        <select id="count"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option><option value="0">כל השאלות</option></select></label>
+      <label class="chk"><input type="checkbox" id="shuffle" checked> סדר אקראי</label>
+    </div>
+    <p class="avail" id="avail" aria-live="polite"></p>
+    <div class="actions">
+      <button class="primary" id="start">התחילי לתרגל</button>
+      ${wrong?`<button class="secondary" id="redo">תרגול רק של הטעויות (${wrong})</button>`:''}
+    </div>
+    <p class="reset"><button class="link" id="reset">איפוס ההתקדמות</button></p>
+  </section>`;
+  const tcbs=()=>[...document.querySelectorAll('.tcb')];
+  const groupsOf=id=>[...document.querySelectorAll(`.subs[data-t="${id}"]`)];
+  const chipsOf=el=>[...el.querySelectorAll('input')];
+  const selected=()=>{
+    const out=[];
+    tcbs().filter(b=>b.checked).forEach(b=>{
+      const t=TOPICS.find(x=>x.id===b.value), sel={};
+      groupsOf(t.id).forEach(g=>sel[g.dataset.key]=chipsOf(g).filter(c=>c.checked).map(c=>c.value));
+      Q.filter(q=>q.t===t.id && inFilter(q,t,sel)).forEach(q=>out.push(q));
+    });
+    return out;
+  };
+  const refresh=()=>{
+    tcbs().forEach(b=>groupsOf(b.value).forEach(g=>{ g.classList.toggle('off',!b.checked); chipsOf(g).forEach(c=>c.disabled=!b.checked); }));
+    const n=selected().length;
+    $('#avail').textContent = n?`${n} שאלות זמינות בבחירה הזו`:'אין שאלות בבחירה הזו – סמני לפחות נושא אחד ואפשרות אחת בכל שורה';
+    $('#start').disabled=!n;
+  };
+  tcbs().forEach(b=>b.onchange=()=>{ if(b.checked) groupsOf(b.value).forEach(g=>{ if(!chipsOf(g).some(c=>c.checked)) chipsOf(g).forEach(c=>c.checked=true); }); refresh(); });
+  document.querySelectorAll('.subs').forEach(g=>chipsOf(g).forEach(c=>c.onchange=()=>{
+    const b=tcbs().find(x=>x.value===g.dataset.t); if(!chipsOf(g).some(x=>x.checked)) b.checked=false; refresh(); }));
+  $('#all').onclick=()=>{ tcbs().forEach(b=>b.checked=true); document.querySelectorAll('.chip input').forEach(c=>c.checked=true); refresh(); };
+  $('#none').onclick=()=>{ tcbs().forEach(b=>b.checked=false); refresh(); };
+  $('#start').onclick=()=>{ const l=selected(); if(l.length) start(l,+$('#count').value,$('#shuffle').checked); };
+  if($('#redo')) $('#redo').onclick=()=>start(Q.filter(q=>stats[q.id]&&!stats[q.id].ok),0,true);
+  $('#reset').onclick=()=>{ if(confirm('למחוק את כל ההתקדמות?')){ stats={}; save(stats); renderHome(); } };
+  refresh();
+}
+
+function start(list,count,shuf){
+  list=list.slice();
+  if(shuf){ const groups={}; list.forEach(q=>{ const k=q.ctx||q.say&&q.say.length>80&&q.say||q.id; (groups[k]=groups[k]||[]).push(q); }); list=shuffleCopy(Object.values(groups)).flat(); }
+  if(count>0) list=list.slice(0,count);
+  session={list,i:0,score:0,wrongs:[]};
+  renderQ();
+}
+
+function renderQ(){
+  const q=session.list[session.i], n=session.list.length, t=TOPICS.find(x=>x.id===q.t);
+  // build options (generated or shuffled), remember correct text
+  if(q.type==='mc'){
+    const g=q.gen?q.gen():{opts:q.opts,ans:q.ans};
+    const correct=g.opts[g.ans];
+    const opts=q.fixed?g.opts.slice():shuffleCopy(g.opts);
+    session.cur={opts,ans:opts.indexOf(correct)};
+  }
+  const audio = q.say ? `<div class="audio"><button class="primary play" id="play">🔊 השמיעי</button><button class="secondary" id="slow">🐢 לאט</button>
+      <details class="script"><summary>טקסט להקראה (להורה)</summary><div dir="ltr" lang="en">${q.script}</div></details></div>` : '';
+  const hear = q.hear && HAS_TTS ? `<button class="link hear" id="hear" aria-label="השמעת המילה">🔊 איך מבטאים?</button>` : '';
+  let answer;
+  if(q.type==='mc'){
+    answer='<div class="choices">'+session.cur.opts.map((o,i)=>`<button class="choice" data-i="${i}"><span class="letter">${LET[i]}</span><span dir="auto">${M(o)}</span></button>`).join('')+'</div>';
+  } else {
+    const en=q.lang==='en';
+    answer=`<div class="answer"><label for="ans" class="sr">התשובה שלך</label>
+      <input id="ans" dir="${en?'ltr':'rtl'}" lang="${en?'en':'he'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${en?'type here':'כתבי כאן'}">
+      <button class="primary" id="check">בדיקה</button></div>
+      <p class="hint">${en?'כתבי באנגלית':'כתבי בעברית'} – אפשר ללחוץ Enter לבדיקה</p>`;
+  }
+  $('#app').innerHTML=`
+  <section class="quiz">
+    <div class="top"><button class="link" id="home">→ לבחירת נושאים</button><span class="count">שאלה ${session.i+1} מתוך ${n}</span></div>
+    <div class="progress"><i style="width:${100*session.i/n}%"></i></div>
+    <article class="card">
+      <div class="meta"><span class="tag">${M(t.name)}</span><span class="src"><bdi>${M(q.src)}</bdi></span></div>
+      ${M(q.ctx||'')}
+      ${audio}
+      <div class="q">${M(q.q)} ${hear}</div>
+      ${answer}
+      <div id="fb" aria-live="polite"></div>
+      <div id="after"></div>
+    </article>
+  </section>`;
+  $('#home').onclick=()=>{ if(confirm('לחזור לבחירת נושאים? התרגול הנוכחי יסתיים.')) renderHome(); };
+  if(q.say){ $('#play').onclick=()=>speak(q.say,false); $('#slow').onclick=()=>speak(q.say,true);
+    if(!HAS_TTS){ $('#play').disabled=true; $('#slow').disabled=true; $('.script').open=true; } else speak(q.say,false); }
+  if($('#hear')) $('#hear').onclick=()=>speak(q.hear,true);
+  session.tries=0; session.done=false;
+  if(q.type==='mc') document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>grade(q,+b.dataset.i,b));
+  else { const inp=$('#ans'); inp.focus(); $('#check').onclick=()=>grade(q,inp.value);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); session.done?next():grade(q,inp.value);} }); }
+}
+
+function grade(q,val,btn){
+  if(session.done) return;
+  let ok;
+  if(q.type==='mc') ok = val===session.cur.ans;
+  else {
+    if(!String(val).trim()){ $('#fb').innerHTML='<p class="warn">כתבי תשובה קודם.</p>'; return; }
+    const r=checkText(q,val); ok = r==='ok';
+    if(r==='near' && session.tries===0){ session.tries++; $('#fb').innerHTML='<p class="no">כמעט! יש טעות קטנה באיות. נסי שוב.</p>'; $('#ans').select(); return; }
+  }
+  session.tries++;
+  if(ok || session.tries>=2) return finish(q,ok,btn);
+  if(btn){ btn.classList.add('wrong'); btn.disabled=true; }
+  $('#fb').innerHTML='<p class="no">לא נכון. נסי שוב – יש עוד ניסיון אחד.</p><button class="link" id="give">הראו לי את התשובה</button>';
+  $('#give').onclick=()=>{ session.tries=2; finish(q,false,null); };
+  if($('#ans')) $('#ans').select();
+}
+
+function answerText(q){
+  if(q.type==='mc') return `<span dir="auto">${M(session.cur.opts[session.cur.ans])}</span>`;
+  const a=q.show||q.accept[0];
+  return q.lang==='en'?`<span dir="ltr" lang="en" class="en">${a}</span>`:a;
+}
+
+function finish(q,ok,btn){
+  session.done=true;
+  const first = ok && session.tries===1;
+  if(first) session.score++;
+  if(!ok) session.wrongs.push(q);
+  stats[q.id]={ok}; save(stats);
+  if(q.type==='mc'){
+    document.querySelectorAll('.choice').forEach(b=>{ b.disabled=true; if(+b.dataset.i===session.cur.ans) b.classList.add('right'); });
+    if(btn && !ok) btn.classList.add('wrong');
+  } else { $('#ans').readOnly=true; $('#ans').classList.add(ok?'right':'wrong'); $('#check').remove(); }
+  $('#fb').innerHTML = ok ? `<p class="yes">${first?'נכון!':'נכון, בניסיון השני.'}</p>` : `<p class="no">התשובה הנכונה: ${answerText(q)}</p>`;
+  if(q.type==='text' && q.lang==='he' && ok && q.accept.length>1) $('#fb').innerHTML+=`<p class="also">גם נכון: ${q.accept.slice(0,4).join(', ')}</p>`;
+  const last = session.i===session.list.length-1;
+  $('#after').innerHTML=(q.exp?`<div class="exp"><strong>הסבר:</strong> ${M(q.exp)}</div>`:'')+
+    `<button class="primary" id="next">${last?'לסיכום':'לשאלה הבאה'}</button>`;
+  $('#next').onclick=next; $('#next').focus();
+  if(q.sayAfter) speak(q.sayAfter,false);
+}
+function next(){ if(HAS_TTS) speechSynthesis.cancel(); if(session.i<session.list.length-1){ session.i++; renderQ(); } else renderEnd(); }
+
+function renderEnd(){
+  const n=session.list.length, s=session.score, w=session.wrongs, pct=Math.round(100*s/n);
+  $('#app').innerHTML=`<section class="end">
+    <h1>${pct>=85?'כל הכבוד!':pct>=60?'עבודה טובה':'ממשיכות לתרגל'}</h1>
+    <p class="big"><bdi dir="ltr">${s} / ${n}</bdi></p>
+    <p class="lead">נכון בניסיון הראשון (${pct}%)</p>
+    <div class="actions">
+      ${w.length?`<button class="primary" id="again">תרגול שוב של הטעויות (${w.length})</button>`:''}
+      <button class="secondary" id="back">לבחירת נושאים</button>
+    </div></section>`;
+  if($('#again')) $('#again').onclick=()=>start(w,0,false);
+  $('#back').onclick=renderHome;
+}
+renderHome();
+
+</script>
+</body>
+</html>

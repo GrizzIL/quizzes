@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול מתמטיקה – נילי</title>
+<style>
+:root{
+  --bg:#f6f4fb; --card:#ffffff; --fg:#1f1d2b; --muted:#6b6880; --line:#d9d5e8;
+  --accent:#6d5bd0; --accent-soft:#ece8fb; --ok:#1f8a4c; --ok-soft:#e3f5ea;
+  --bad:#c0392b; --bad-soft:#fbe7e4; --shade:#b9aef0; --pt:#d6336c; --chip:#f1eefb;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16151d; --card:#211f2b; --fg:#ece9f7; --muted:#a19db8; --line:#3a3650;
+    --accent:#9d8cff; --accent-soft:#2d2747; --ok:#4cc77f; --ok-soft:#1d3528;
+    --bad:#ff7b6b; --bad-soft:#3d2220; --shade:#5d4fb0; --pt:#ff6b9d; --chip:#2a2638;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:1.45rem;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.topic-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+.topic-head input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.topic-name{font-weight:700;flex:1}
+.topic-src{color:var(--muted);font-size:.85rem;margin:2px 30px 0 0}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:var(--ok);width:0}
+.bar-l{font-size:.8rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:999px;padding:4px 11px;font-size:.88rem;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip .n{opacity:.75;font-size:.8rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 14px;font-family:inherit;font-size:.95rem;cursor:pointer}
+.seg button:first-child{border-radius:0 8px 8px 0}
+.seg button:last-child{border-radius:8px 0 0 8px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg{display:inline-flex}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-size:1.02rem;font-family:inherit;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font-family:inherit;font-size:.95rem;padding:0;text-decoration:underline}
+.small{font-size:.85rem;color:var(--muted)}
+.avail{font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 9px;font-size:.82rem;font-weight:600;margin-left:6px}
+.src{display:inline-block;color:var(--muted);font-size:.82rem}
+.ctx{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.q{font-size:1.12rem;margin:12px 0}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{text-align:right;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;font-size:1.05rem;font-family:inherit;cursor:pointer;line-height:1.6}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt:disabled{cursor:default}
+.ans-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ans-row input{font-size:1.15rem;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);width:200px;font-family:inherit;text-align:left}
+.ans-row input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.fb{border-radius:10px;padding:10px 12px;margin:10px 0}
+.fb.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.fb.bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.fb.warn{background:var(--accent-soft);color:var(--fg)}
+.fb.reveal{background:var(--bad-soft);color:var(--fg)}
+.ex{border-right:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin:10px 0}
+.ex b{color:var(--accent)}
+.score-big{font-size:2.4rem;font-weight:800;margin:6px 0}
+/* math */
+.m{unicode-bidi:isolate;direction:ltr;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Arial,sans-serif}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.1;font-size:.92em}
+.fr>.nu{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr>.de{padding:0 3px}
+.box-m{display:inline-block;direction:ltr;unicode-bidi:isolate;background:var(--chip);border-radius:6px;padding:2px 10px}
+/* figures */
+.figwrap{margin:10px 0;text-align:center}
+svg.fig{max-width:100%;height:auto;overflow:visible}
+svg.fig .sl{stroke:var(--fg);stroke-width:1.6;fill:none;stroke-linejoin:round}
+svg.fig .thin{stroke:var(--fg);stroke-width:1;fill:none}
+svg.fig .d{stroke-dasharray:5 4;opacity:.75}
+svg.fig .sh{fill:var(--shade)}
+svg.fig .sh2{fill:var(--accent-soft)}
+svg.fig .pt{fill:var(--pt)}
+svg.fig .ptl{fill:var(--pt);font-weight:700}
+svg.fig text{fill:var(--fg);font-size:15px;font-family:"Segoe UI",Arial,sans-serif}
+svg.fig text.sm{font-size:12px}
+svg.fig text.lb{font-weight:700}
+svg.fig .acc{stroke:var(--accent);stroke-width:2;fill:none}
+svg.fig .dot{fill:var(--shade);stroke:var(--fg);stroke-width:1}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+'use strict';
+/* ================= helpers: math markup ================= */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function mathInner(s){
+  s=esc(s);
+  s=s.replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥');
+  s=s.replace(/\*/g,'·');
+  s=s.replace(/(^|[\s(=+·:])-(?=\s|\d|\[)/g,'$1−');
+  s=s.replace(/ - /g,' − ');
+  s=s.replace(/\^(\d+)/g,'<sup>$1</sup>');
+  s=s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,'<span class="fr"><span class="nu">$1</span><span class="de">$2</span></span>');
+  return s;
+}
+function M(s){
+  if(s==null) return '';
+  return String(s).replace(/⟦([^⟧]*)⟧/g,(_,x)=>'<bdi dir="ltr" class="m">'+mathInner(x)+'</bdi>');
+}
+function fmtAns(a){ // "2 1/4" -> mixed, "3/5" -> fraction
+  let s=String(a).trim();
+  let m=s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+  if(m) return '⟦'+m[1]+'['+m[2]+'|'+m[3]+']⟧';
+  m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m) return '⟦['+m[1]+'|'+m[2]+']⟧';
+  return '⟦'+s+'⟧';
+}
+function srcHtml(s){return esc(s).replace(/(\d+)\s*[–-]\s*(\d+)/g,'<bdi dir="ltr">$1–$2</bdi>');}
+
+/* ================= number parser ================= */
+function parseNum(raw){
+  if(raw==null) return NaN;
+  let s=String(raw).trim();
+  s=s.replace(/[xX]\s*=/g,'').replace(/^=/,'');
+  s=s.replace(/[֐-׿"'״׳₪%°]/g,' ');
+  s=s.replace(/[−–—]/g,'-').replace(/÷/g,':');
+  s=s.replace(/\s+/g,' ').trim();
+  if(!s) return NaN;
+  if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s=s.replace(/,/g,'');
+  else s=s.replace(/,/g,'.');
+  s=s.replace(/\s*\/\s*/g,'/').replace(/\s*:\s*/g,':').replace(/-\s+/,'-');
+  let m;
+  const num='(?:\\d+\\.?\\d*|\\.\\d+)';
+  if((m=s.match(new RegExp('^(-?)(\\d+) (\\d+)/(\\d+)$')))){
+    const v=+m[2]+ +m[3]/ +m[4]; return m[1]?-v:v;
+  }
+  if((m=s.match(new RegExp('^(-?'+num+')/('+num+')$')))){ return +m[2]===0?NaN:+m[1]/ +m[2]; }
+  if((m=s.match(new RegExp('^(-?'+num+'):('+num+')$')))){ return +m[2]===0?NaN:+m[1]/ +m[2]; }
+  if((m=s.match(new RegExp('^-?'+num+'$')))) return +s;
+  return NaN;
+}
+
+/* ================= SVG helpers ================= */
+const f1=v=>(+v).toFixed(1);
+function svg(w,h,inner,maxw){return '<svg class="fig" direction="ltr" viewBox="0 0 '+w+' '+h+'" width="'+(maxw||w)+'">'+inner+'</svg>';}
+function pg(pts,cls){return '<polygon points="'+pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')+'" class="'+(cls||'sl')+'"/>';}
+function ln(x1,y1,x2,y2,cls){return '<line x1="'+f1(x1)+'" y1="'+f1(y1)+'" x2="'+f1(x2)+'" y2="'+f1(y2)+'" class="'+(cls||'sl')+'"/>';}
+function tx(x,y,s,cls){return '<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="middle" dominant-baseline="middle" class="'+(cls||'')+'">'+s+'</text>';}
+function ra(x,y,dx,dy){const k=10;return '<polyline points="'+(x+dx*k)+','+y+' '+(x+dx*k)+','+(y+dy*k)+' '+x+','+(y+dy*k)+'" class="thin"/>';}
+
+// bars: nBars rectangles each split into parts, first `sh` parts shaded
+function bars(nBars,parts,sh){
+  const W=130,H=44,g=16;let s='';
+  for(let b=0;b<nBars;b++){const x0=8+b*(W+g);
+    for(let p=0;p<parts;p++){const x=x0+p*W/parts; if(p<sh) s+='<rect x="'+f1(x)+'" y="8" width="'+f1(W/parts)+'" height="'+H+'" class="sh"/>';}
+    s+='<rect x="'+x0+'" y="8" width="'+W+'" height="'+H+'" class="sl"/>';
+    for(let p=1;p<parts;p++){const x=x0+p*W/parts;s+=ln(x,8,x,8+H,'thin');}
+  }
+  return svg(16+nBars*W+(nBars-1)*g,60,s);
+}
+// pie: parts, shaded
+function circ(parts,sh,size){
+  const r=55,cx=65,cy=65;let s='';
+  for(let i=0;i<parts;i++){const a0=-Math.PI/2+2*Math.PI*i/parts,a1=-Math.PI/2+2*Math.PI*(i+1)/parts;
+    const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    s+='<path d="M'+cx+','+cy+' L'+f1(x0)+','+f1(y0)+' A'+r+','+r+' 0 '+((a1-a0)>Math.PI?1:0)+' 1 '+f1(x1)+','+f1(y1)+' Z" class="'+(i<sh?'sh':'')+'" style="stroke:var(--fg);stroke-width:1.2;'+(i<sh?'':'fill:none')+'"/>';}
+  return svg(130,130,s,size||150);
+}
+// 10x10 grid with k shaded
+function grid(k){
+  const c=17;let s='';
+  for(let i=0;i<100;i++){const r=Math.floor(i/10),q=i%10;
+    s+='<rect x="'+(5+q*c)+'" y="'+(5+r*c)+'" width="'+c+'" height="'+c+'" class="'+(i<k?'sh':'')+'" style="stroke:var(--fg);stroke-width:.7;'+(i<k?'':'fill:none')+'"/>';}
+  return svg(180,180,s,190);
+}
+// dots for part-of-quantity
+function dots(n,cols){
+  const rows=Math.ceil(n/cols),d=30;let s='';
+  for(let i=0;i<n;i++){const r=Math.floor(i/cols),q=i%cols;s+='<circle cx="'+(18+q*d)+'" cy="'+(18+r*d)+'" r="10" class="dot"/>';}
+  return svg(cols*d+6,rows*d+6,s,Math.min(cols*d+6,330));
+}
+// number line
+function nl(o){
+  const W=o.w||580,x0=28,x1=W-40,y=52;
+  const sc=v=>x0+(v-o.min)/(o.max-o.min)*(x1-x0);
+  let s='<line x1="'+(x0-14)+'" y1="'+y+'" x2="'+(x1+24)+'" y2="'+y+'" class="sl"/>';
+  s+='<polyline points="'+(x1+16)+','+(y-6)+' '+(x1+25)+','+y+' '+(x1+16)+','+(y+6)+'" class="sl"/>';
+  const n=Math.round((o.max-o.min)*o.minor);
+  for(let i=0;i<=n;i++){const v=o.min+i/o.minor,x=sc(v);
+    const major=Math.abs(v-Math.round(v))<1e-9;const mid=o.mid&&(i%o.mid===0);
+    const h=major?13:(mid?9:5);
+    s+=ln(x,y-h,x,y+h,major?'sl':'thin');}
+  const labs=o.lab||(()=>{const a=[];for(let v=Math.ceil(o.min);v<=o.max;v++)a.push(v);return a;})();
+  labs.forEach(v=>{const t=(o.labFmt?o.labFmt(v):String(v));s+=tx(sc(v),y+28,t,o.smallLab?'sm':'');});
+  (o.pts||[]).forEach(p=>{const x=sc(p[0]);s+='<circle cx="'+f1(x)+'" cy="'+y+'" r="5" class="pt"/>';
+    if(p[1]){s+='<circle cx="'+f1(x)+'" cy="16" r="11" style="fill:none;stroke:var(--pt);stroke-width:1.4"/>'+tx(x,17,p[1],'ptl');}});
+  return svg(W,92,s);
+}
+
+/* ---- solids ---- */
+function ppts(n,cx,cy,rx,ry,off){const a=[];for(let i=0;i<n;i++){const t=off+2*Math.PI*i/n;a.push({x:cx+rx*Math.cos(t),y:cy+ry*Math.sin(t),s:Math.sin(t),t:t});}return a;}
+function offOf(n){if(n===4)return Math.PI/2+0.45;return Math.PI/2+(n%2?0:Math.PI/n);}
+function extremes(P){let mn=0,mx=0;P.forEach((p,i)=>{if(p.x<P[mn].x)mn=i;if(p.x>P[mx].x)mx=i;});return [mn,mx];}
+function E(a,b,dash){return ln(a.x,a.y,b.x,b.y,dash?'sl d':'sl');}
+function baseEdges(P,off,n,allVisible){let h='',v='';for(let i=0;i<n;i++){const j=(i+1)%n;const ms=Math.sin(off+2*Math.PI*(i+.5)/n);
+  if(!allVisible&&ms<-1e-9)h+=E(P[i],P[j],true);else v+=E(P[i],P[j]);}return [h,v];}
+function sPyr(n,o){o=o||{};const off=offOf(n),cx=60,cy=102,rx=48,ry=15;const P=ppts(n,cx,cy,rx,ry,off);const A={x:cx,y:10};
+  const [mn,mx]=extremes(P);let hid='',vis='';
+  const be=baseEdges(P,off,n);hid+=be[0];vis+=be[1];
+  P.forEach((p,i)=>{const hidden=p.s<-1e-9&&i!==mn&&i!==mx; if(hidden)hid+=E(A,p,true);else vis+=E(A,p);});
+  let sh=o.shadeBase?pg(P.map(p=>[p.x,p.y]),'sh2'):'';
+  return sh+hid+vis;}
+function sPrism(n,o){o=o||{};const off=offOf(n),cx=60,rx=48,ry=15,yt=o.yt||28,yb=o.yb||100,sc=o.topScale||1;
+  const B=ppts(n,cx,yb,rx,ry,off),T=ppts(n,cx,yt,rx*sc,ry*sc,off);const [mn,mx]=extremes(B);let hid='',vis='';
+  const be=baseEdges(B,off,n);hid+=be[0];vis+=be[1];
+  const te=baseEdges(T,off,n,true);vis+=te[1];
+  B.forEach((p,i)=>{const hidden=p.s<-1e-9&&i!==mn&&i!==mx; if(hidden)hid+=E(T[i],p,true);else vis+=E(T[i],p);});
+  return hid+vis;}
+function sCyl(){return '<ellipse cx="60" cy="28" rx="46" ry="14" class="sl"/>'+ln(14,28,14,100)+ln(106,28,106,100)+
+  '<path d="M14,100 A46,14 0 0 0 106,100" class="sl"/><path d="M14,100 A46,14 0 0 1 106,100" class="sl d"/>';}
+function sCone(){return ln(60,10,14,100)+ln(60,10,106,100)+'<path d="M14,100 A46,14 0 0 0 106,100" class="sl"/><path d="M14,100 A46,14 0 0 1 106,100" class="sl d"/>';}
+function sSphere(){return '<circle cx="60" cy="62" r="48" class="sl"/><path d="M12,62 A48,13 0 0 0 108,62" class="sl"/><path d="M12,62 A48,13 0 0 1 108,62" class="sl d"/>';}
+function solidG(k){
+  if(k[0]==='pyr')return sPyr(k[1],k[2]);
+  if(k[0]==='prism')return sPrism(k[1]);
+  if(k[0]==='box')return sPrism(4);
+  if(k[0]==='frust')return sPrism(k[1],{topScale:.5,yt:40});
+  if(k[0]==='cyl')return sCyl();
+  if(k[0]==='cone')return sCone();
+  if(k[0]==='sphere')return sSphere();
+  return '';}
+function solid(k,maxw){return svg(120,122,solidG(k),maxw||150);}
+function solids(list){let s='';list.forEach((k,i)=>{s+='<g transform="translate('+(i*135)+',26)">'+solidG(k)+'</g>'+tx(i*135+60,10,String(i+1),'lb');});
+  return svg(list.length*135-15,150,s,Math.min(list.length*135,620));}
+// labelled hexagonal pyramid (parts)
+function pyrParts(){const n=6,off=offOf(n),cx=90,cy=112,rx=62,ry=18;const P=ppts(n,cx,cy,rx,ry,off);const A={x:cx,y:12};const [mn,mx]=extremes(P);
+  let hid='',vis='';const be=baseEdges(P,off,n);hid+=be[0];vis+=be[1];
+  P.forEach((p,i)=>{const h=p.s<-1e-9&&i!==mn&&i!==mx;if(h)hid+=E(A,p,true);else vis+=E(A,p);});
+  let s=pg(P.map(p=>[p.x,p.y]),'sh2')+hid+vis;
+  // label א at apex, ב on a front face, ג at base
+  const mid=[(P[5].x+P[0].x)/2,(P[5].y+P[0].y)/2];const f=[A.x+0.55*(mid[0]-A.x),A.y+0.55*(mid[1]-A.y)];
+  s+=ln(A.x+4,A.y,215,14,'thin')+tx(228,14,'א','lb');
+  s+=ln(f[0]+3,f[1],215,80,'thin')+tx(228,80,'ב','lb');
+  s+=ln(cx+18,cy-4,215,138,'thin')+tx(228,138,'ג','lb');
+  return svg(245,150,s,300);}
+// pyramid net: regular n-gon with k triangles on its sides
+function net(n,k,o){o=o||{};const side=44,h=o.h||34,R=side/(2*Math.sin(Math.PI/n));const st=-Math.PI/2-Math.PI/n;
+  const V=[];for(let i=0;i<n;i++){const t=st+2*Math.PI*i/n;V.push([R*Math.cos(t),R*Math.sin(t)]);}
+  const polys=[V];
+  const sides=o.sides||Array.from({length:k},(_,i)=>i);
+  sides.forEach(i=>{const a=V[i],b=V[(i+1)%n];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const len=Math.hypot(mx,my);const ap=[mx+mx/len*h,my+my/len*h];polys.push([a,b,ap]);});
+  let xs=[],ys=[];polys.forEach(p=>p.forEach(q=>{xs.push(q[0]);ys.push(q[1]);}));
+  const minx=Math.min(...xs)-8,miny=Math.min(...ys)-8,W=Math.max(...xs)-minx+8,H=Math.max(...ys)-miny+8;
+  let s='';polys.forEach((p,i)=>s+=pg(p.map(q=>[q[0]-minx,q[1]-miny]),i===0?'sl sh2':'sl'));
+  return svg(Math.round(W),Math.round(H),s,Math.round(W*1.25));}
+function coneNet(){return svg(200,170,'<path d="M100,8 L140,77 A80,80 0 0 1 60,77 Z" class="sl"/><circle cx="100" cy="120" r="30" class="sl"/>'.replace('cy="120"','cy="126"'),190);}
+
+/* ================= TOPICS ================= */
+const TOPICS=[
+ {k:'div',name:'שבר כמנת חילוק',src:'ספר שברים פשוטים, נושאים 1–2 (עמ׳ 7–27) + דפי עבודה',
+  chips:{share:'בעיות חלוקה',write:'תרגיל חילוק ושבר',comp:'גדול/קטן מ-1 והשוואה',rem:'שארית ומספר מעורב'}},
+ {k:'dec',name:'ישר המספרים, שבר פשוט ומספר עשרוני',src:'ספר שברים פשוטים, נושא 3 (עמ׳ 28–42) + דפי עבודה',
+  chips:{todec:'משבר לעשרוני',tofrac:'מעשרוני לשבר',line:'ישר המספרים',shape:'צורות וחלקים צבועים',ord:'השוואה וסידור'}},
+ {k:'part',name:'חלק מכמות',src:'ספר שברים פשוטים, נושא 6 (עמ׳ 65–75)',
+  chips:{calc:'חישוב חלק ממספר',word:'בעיות מילוליות',time:'שעות ודקות',comp:'השוואה וסידור'}},
+ {k:'add',name:'חיבור וחיסור שברים ועשרוניים',src:'תרגול נוסף (לא מופיע בספרים)',
+  chips:{same:'מכנה שווה',diff:'מכנים שונים',mix:'מספרים מעורבים',dec:'מספרים עשרוניים',word:'בעיות מילוליות'}},
+ {k:'area',name:'שטחים והיקפים',src:'תרגול מהלוח 12.11 + תרגול נוסף',
+  chips:{rect:'מלבן וריבוע',tri:'משולש',para:'מקבילית',comp:'צורות מורכבות'}},
+ {k:'poly',name:'פאונים ופירמידה',src:'ספר גאומטריה, נושאים 1–2 (עמ׳ 7–31)',
+  chips:{poly:'פאון או לא?',parts:'מושגים וחלקי הפירמידה',count:'פאות, צלעות, קודקודים',net:'פריסות'}}
+];
+const F=(p,e)=>'ספר שברים פשוטים, עמ׳ '+p+(e?', תרגיל '+e:'');
+const G=(p,e)=>'ספר גאומטריה, עמ׳ '+p+(e?', תרגיל '+e:'');
+const WS1='דף עבודה 11.11 (חלוקה שווה)', WS2='דף עבודה 11.11 (שבר כחלק מכמות וחילוק)', BOARD='תרגול מהלוח 12.11', X='תרגול נוסף';
+const CMP=['⟦<⟧','⟦>⟧','⟦=⟧'];
+
+/* ================= QUESTIONS =================
+ t topic, s chip, src, c context, f figure, q question
+ typed: a (value string) [show] [r range] ; mc: o options (o[0] correct unless k), keep
+ ex explanation */
+const QS=[
+/* ---------- div: share ---------- */
+{t:'div',s:'share',src:F(7,'1'),q:'אמא חילקה פיצה אחת באופן שווה בין 4 סועדים. איזה חלק מהפיצה קיבל כל סועד?',a:'1/4',ex:'⟦1 : 4 = [1|4]⟧ – כל סועד קיבל רבע פיצה.'},
+{t:'div',s:'comp',src:F(7,'1ג'),q:'אמא חילקה 2 פיצות באופן שווה בין 4 סועדים. <b>בלי לחשב:</b> האם כל סועד קיבל יותר מפיצה שלמה או פחות?',o:['פחות מפיצה שלמה','יותר מפיצה שלמה','בדיוק פיצה שלמה'],ex:'יש פחות פיצות (2) מסועדים (4), לכן כל אחד מקבל פחות מפיצה שלמה: ⟦2 : 4 = [2|4] = [1|2]⟧.'},
+{t:'div',s:'share',src:F(7,'1ד'),q:'2 פיצות חולקו באופן שווה בין 4 סועדים. איזה חלק של פיצה קיבל כל סועד?',a:'2/4',ex:'⟦2 : 4 = [2|4]⟧, וזה שווה ל-⟦[1|2]⟧ – חצי פיצה.'},
+{t:'div',s:'share',src:F(7,'2'),f:bars(3,4,1),q:'3 ערוגות שוות חולקו כל אחת ל-4 חלקים שווים, כדי לזרוע 4 סוגי ירקות. איזה חלק של ערוגה מיועד לכל סוג ירק? (בציור: החלק של סוג ירק אחד)',a:'3/4',ex:'מכל ערוגה כל ירק מקבל ⟦[1|4]⟧, ויש 3 ערוגות: ⟦[1|4] + [1|4] + [1|4] = [3|4]⟧. בתרגיל: ⟦3 : 4 = [3|4]⟧.'},
+{t:'div',s:'share',src:F(9,'3'),q:'לקבוצה של עומר ערוגה אחת, ועליה לזרוע 3 סוגי ירקות. איזה חלק של הערוגה מיועד לכל סוג ירק?',a:'1/3',ex:'⟦1 : 3 = [1|3]⟧.'},
+{t:'div',s:'share',src:F(10,'3'),q:'לקבוצה של מאיה 3 ערוגות, ועליה לזרוע 5 סוגי ירקות. איזה חלק של ערוגה מיועד לכל סוג ירק?',a:'3/5',ex:'⟦3 : 5 = [3|5]⟧.'},
+{t:'div',s:'comp',src:F(10,'3ב'),q:'לקבוצה של מאיה 3 ערוגות ו-5 סוגי ירקות. החלק של כל ירק הוא:',o:['קטן מערוגה שלמה','גדול מערוגה שלמה','בדיוק ערוגה שלמה'],ex:'3 ערוגות מתחלקות ל-5 ירקות – פחות ערוגות מירקות, לכן ⟦[3|5]⟧ קטן מ-1.'},
+{t:'div',s:'write',src:F(10,'4'),q:'בקבוצה של אלון חילקו 3 פיצות באופן שווה בין 8 ילדים. איזה תרגיל מתאים לחישוב החלק של כל ילד?',o:['⟦3 : 8⟧','⟦8 : 3⟧','⟦3 * 8⟧','⟦8 - 3⟧'],ex:'מה שמחלקים (3 פיצות) כתוב ראשון, ובין כמה מחלקים (8 ילדים) – אחריו: ⟦3 : 8 = [3|8]⟧.'},
+{t:'div',s:'share',src:F(11,'4'),q:'3 פיצות חולקו באופן שווה בין 8 ילדים. איזה חלק של פיצה קיבל כל ילד?',a:'3/8',ex:'⟦3 : 8 = [3|8]⟧.'},
+{t:'div',s:'write',src:F(11,'4ב1'),q:'כתבי את התוצאה כשבר: ⟦4 : 9 = ?⟧',a:'4/9',ex:'⟦4 : 9 = [4|9]⟧ – המחולק במונה, המחלק במכנה.'},
+{t:'div',s:'write',src:F(11,'4ב2'),q:'כתבי את התוצאה כשבר: ⟦2 : 3 = ?⟧',a:'2/3',ex:'⟦2 : 3 = [2|3]⟧.'},
+{t:'div',s:'write',src:F(11,'4ב3'),q:'כתבי את התוצאה כשבר: ⟦1 : 4 = ?⟧',a:'1/4',ex:'⟦1 : 4 = [1|4]⟧.'},
+{t:'div',s:'write',src:F(11,'4ב4'),q:'כתבי את התוצאה כשבר: ⟦3 : 6 = ?⟧',a:'3/6',ex:'⟦3 : 6 = [3|6]⟧, וזה שווה ל-⟦[1|2]⟧.'},
+{t:'div',s:'comp',src:F(12,'5'),q:'בקבוצה של הדס חילקו 2 בריסטולים באופן שווה בין 4 ילדים. בקבוצה של עומר חילקו 4 בריסטולים באופן שווה בין 8 ילדים. מי קיבל חלק גדול יותר?',o:['כל הילדים קיבלו אותו חלק','ילד בקבוצה של הדס','ילד בקבוצה של עומר'],ex:'⟦2 : 4 = [2|4] = [1|2]⟧ וגם ⟦4 : 8 = [4|8] = [1|2]⟧ – לכולם חצי בריסטול.'},
+{t:'div',s:'comp',src:F(13,'6'),q:'3 פיצות אישיות חולקו באופן שווה בין 2 חברים. החלק שקיבל כל אחד:',o:['גדול מ-1','שווה ל-1','קטן מ-1'],ex:'יותר פיצות (3) מחברים (2): ⟦3 : 2 = [3|2] = 1[1|2]⟧ – יותר מפיצה שלמה.'},
+{t:'div',s:'comp',src:F(13,'6'),q:'3 פיצות אישיות חולקו באופן שווה בין 4 חברים. החלק שקיבל כל אחד:',o:['קטן מ-1','שווה ל-1','גדול מ-1'],ex:'פחות פיצות (3) מחברים (4): ⟦3 : 4 = [3|4]⟧ – פחות מפיצה שלמה.'},
+{t:'div',s:'comp',src:F(13,'6'),q:'3 פיצות אישיות חולקו באופן שווה בין 3 חברים. החלק שקיבל כל אחד:',o:['שווה ל-1','קטן מ-1','גדול מ-1'],ex:'⟦3 : 3 = [3|3] = 1⟧ – כל אחד קיבל פיצה שלמה.'},
+{t:'div',s:'rem',src:F(14,'7'),q:'נעמה והדס חילקו ביניהן באופן שווה 5 לוחות עץ. כמה לוחות קיבלה כל אחת? (אפשר לכתוב שבר, מספר מעורב או עשרוני)',a:'5/2',show:'⟦[5|2] = 2[1|2]⟧',ex:'⟦5 : 2 = [5|2] = 2[1|2]⟧ – שני לוחות שלמים וחצי לוח.'},
+{t:'div',s:'rem',src:F(14,'7ג'),q:'יואב, אלון ועומר חילקו ביניהם באופן שווה 4 לוחות עץ. כמה לוחות קיבל כל אחד?',a:'4/3',show:'⟦[4|3] = 1[1|3]⟧',ex:'⟦4 : 3 = [4|3] = 1[1|3]⟧ – כל אחד קיבל לוח שלם ועוד שליש לוח.'},
+{t:'div',s:'write',src:F(15,'8'),q:'איזה שבר מתאים לתיאור: "חלוקת 3 יחידות ל-2 חלקים שווים"?',o:['⟦[3|2]⟧','⟦[2|3]⟧','⟦[3|4]⟧','⟦[4|3]⟧'],ex:'מחלקים 3 ל-2: ⟦3 : 2 = [3|2]⟧.'},
+{t:'div',s:'write',src:F(15,'8'),q:'איזה שבר מתאים לתיאור: "חלוקת 2 יחידות ל-3 חלקים שווים"?',o:['⟦[2|3]⟧','⟦[3|2]⟧','⟦[4|3]⟧','⟦[3|4]⟧'],ex:'⟦2 : 3 = [2|3]⟧.'},
+{t:'div',s:'write',src:F(15,'8'),q:'איזה שבר מתאים לתיאור: "חלוקת 4 יחידות ל-3 חלקים שווים"?',o:['⟦[4|3]⟧','⟦[3|4]⟧','⟦[2|3]⟧','⟦[3|2]⟧'],ex:'⟦4 : 3 = [4|3]⟧.'},
+{t:'div',s:'write',src:F(16,'ג'),q:'איזה תרגיל חילוק מתאים לשבר ⟦[3|4]⟧?',o:['⟦3 : 4⟧','⟦4 : 3⟧','⟦3 * 4⟧','⟦4 - 3⟧'],ex:'קו השבר מסמן חילוק: המונה (3) מחולק במכנה (4): ⟦[3|4] = 3 : 4⟧.'},
+{t:'div',s:'write',src:F(16,'ג'),q:'איזה תרגיל חילוק מתאים לשבר ⟦[3|2]⟧?',o:['⟦3 : 2⟧','⟦2 : 3⟧','⟦3 * 2⟧','⟦3 - 2⟧'],ex:'⟦[3|2] = 3 : 2⟧.'},
+{t:'div',s:'write',src:F(16,'ב'),q:'בשבר ⟦[4|3]⟧, קו השבר מסמן את פעולת ה...',o:['חילוק','כפל','חיבור','חיסור'],ex:'קו השבר מסמן חילוק: ⟦[4|3] = 4 : 3⟧ – ארבעה שלמים מחולקים לשלושה חלקים שווים.'},
+{t:'div',s:'share',src:F(17,'9א'),q:'המורה חילקה 8 לחמניות באופן שווה בין 4 ילדי קבוצת "ברוש". כמה לחמניות קיבל כל ילד?',a:'2',ex:'⟦8 : 4 = 2⟧.'},
+{t:'div',s:'rem',src:F(17,'9ב'),q:'המורה חילקה 8 לחמניות באופן שווה בין 3 ילדי קבוצת "אורן". כמה לחמניות קיבל כל ילד?',a:'8/3',show:'⟦[8|3] = 2[2|3]⟧',ex:'⟦8 : 3 = [8|3] = 2[2|3]⟧ (כי ⟦3 * 2 = 6⟧ ונשארים 2 שהם ⟦[2|3]⟧).'},
+{t:'div',s:'comp',src:F(17,'9ג'),q:'8 לחמניות חולקו בין 6 ילדי "דקל" ו-8 לחמניות חולקו בין 3 ילדי "אורן". <b>בלי לחשב:</b> מי קיבל יותר לחמניות?',o:['כל ילד באורן','כל ילד בדקל','אותה כמות'],ex:'אותה כמות לחמניות מתחלקת בין יותר ילדים בדקל (6), ולכן כל ילד בדקל מקבל פחות.'},
+{t:'div',s:'rem',src:F(17,'9ג'),q:'8 לחמניות חולקו באופן שווה בין 6 ילדי "דקל". כמה לחמניות קיבל כל ילד?',a:'8/6',show:'⟦[8|6] = 1[2|6] = 1[1|3]⟧',ex:'⟦8 : 6 = [8|6] = 1[2|6] = 1[1|3]⟧.'},
+{t:'div',s:'comp',src:F(18,'10ג'),q:'אמא הכינה 12 לביבות וחילקה אותן באופן שווה בין 5 בני המשפחה. כמה לביבות קיבל כל אחד?',o:['בין 2 ל-3','בדיוק 2','בדיוק 3','בין 3 ל-4'],ex:'ל-6 אנשים – 2 לכל אחד, ל-4 אנשים – 3 לכל אחד. ל-5 אנשים – בין 2 ל-3: ⟦12 : 5 = 2[2|5]⟧.'},
+{t:'div',s:'rem',src:F(18,'10ד'),q:'12 לביבות חולקו באופן שווה בין 5 בני משפחה. כמה לביבות קיבל כל אחד?',a:'12/5',show:'⟦[12|5] = 2[2|5]⟧',ex:'⟦12 : 5 = [12|5] = 2[2|5]⟧ (כי ⟦5 * 2 = 10⟧ ונשארו 2 לביבות לחלק ל-5).'},
+{t:'div',s:'comp',src:F(19,'11'),q:'באיזה תרגיל התוצאה גדולה מ-1?',o:['⟦7 : 2⟧','⟦2 : 7⟧','⟦4 : 9⟧','⟦1 : 6⟧'],ex:'כשהמחולק גדול מהמחלק התוצאה גדולה מ-1: ⟦7 : 2 = 3[1|2]⟧. בשאר המחולק קטן מהמחלק.'},
+{t:'div',s:'comp',src:F(19,'11'),q:'באיזה תרגיל התוצאה גדולה מ-1?',o:['⟦9 : 4⟧','⟦4 : 9⟧','⟦1 : 2⟧','⟦2 : 7⟧'],ex:'⟦9 : 4 = 2[1|4]⟧ – 9 גדול מ-4.'},
+{t:'div',s:'share',src:F(19,'משימות נוספות 1'),q:'נעמה, הדס ומאיה רוצות לחלק ביניהן באופן שווה 2 רצועות נייר. איזה חלק מרצועה תקבל כל אחת?',a:'2/3',ex:'⟦2 : 3 = [2|3]⟧.'},
+{t:'div',s:'share',src:F(20,'2א'),q:'5 ילדים חילקו ביניהם באופן שווה 3 ליטרים מים. כמה ליטר מים קיבל כל ילד?',a:'3/5',ex:'⟦3 : 5 = [3|5]⟧ ליטר.'},
+{t:'div',s:'comp',src:F(20,'2ב'),q:'3 ילדים חילקו ביניהם באופן שווה 5 ליטרים מים. <b>בלי לחשב:</b> כל ילד קיבל...',o:['יותר מליטר','פחות מליטר','בדיוק ליטר'],ex:'יש יותר ליטרים (5) מילדים (3), לכן כל ילד מקבל יותר מליטר: ⟦5 : 3 = 1[2|3]⟧.'},
+{t:'div',s:'rem',src:F(20,'2ב'),q:'3 ילדים חילקו ביניהם באופן שווה 5 ליטרים מים. כמה ליטר קיבל כל ילד?',a:'5/3',show:'⟦[5|3] = 1[2|3]⟧',ex:'⟦5 : 3 = [5|3] = 1[2|3]⟧ ליטר.'},
+{t:'div',s:'comp',src:F(21,'3'),q:'<b>בלי לחשב,</b> סדרי את המנות מהקטנה ביותר לגדולה ביותר: ⟦1 : 7⟧, ⟦7 : 1⟧, ⟦7 : 5⟧, ⟦5 : 7⟧',o:['⟦1 : 7 < 5 : 7 < 7 : 5 < 7 : 1⟧','⟦5 : 7 < 1 : 7 < 7 : 5 < 7 : 1⟧','⟦1 : 7 < 7 : 5 < 5 : 7 < 7 : 1⟧','⟦7 : 1 < 7 : 5 < 5 : 7 < 1 : 7⟧'],ex:'⟦1 : 7 = [1|7]⟧ ו-⟦5 : 7 = [5|7]⟧ קטנים מ-1 (ו-⟦[1|7] < [5|7]⟧). ⟦7 : 5 = 1[2|5]⟧ גדול מ-1, ו-⟦7 : 1 = 7⟧ הגדול ביותר.'},
+{t:'div',s:'comp',src:F(21,'4'),q:'איזו מנה שווה בדיוק 1?',o:['⟦15 : 15⟧','⟦15 : 5⟧','⟦5 : 15⟧','⟦1 : 4⟧'],ex:'מספר חלקי עצמו שווה 1: ⟦15 : 15 = 1⟧.'},
+{t:'div',s:'comp',src:F(21,'4'),q:'באיזו קבוצה <b>כל</b> המנות גדולות מ-1?',o:['⟦5 : 2⟧, ⟦4 : 1⟧, ⟦15 : 5⟧','⟦5 : 15⟧, ⟦4 : 1⟧, ⟦15 : 5⟧','⟦5 : 2⟧, ⟦2 : 5⟧, ⟦15 : 15⟧','⟦1 : 4⟧, ⟦2 : 5⟧, ⟦5 : 15⟧'],ex:'מנה גדולה מ-1 כשהמחולק גדול מהמחלק: ⟦5 : 2⟧, ⟦4 : 1⟧, ⟦15 : 5⟧.'},
+{t:'div',s:'write',src:F(21,'4ב'),q:'איזה תרגיל חילוק מתאים לשבר ⟦[15|5]⟧?',o:['⟦15 : 5⟧','⟦5 : 15⟧','⟦15 * 5⟧','⟦15 - 5⟧'],ex:'⟦[15|5] = 15 : 5 = 3⟧.'},
+{t:'div',s:'rem',src:F(22,'5ג'),q:'כתבי את המנה כשבר או כמספר מעורב: ⟦9 : 2 = ?⟧',a:'9/2',show:'⟦[9|2] = 4[1|2]⟧',ex:'⟦9 : 2 = [9|2] = 4[1|2]⟧.'},
+{t:'div',s:'rem',src:F(22,'5ג'),q:'כתבי את המנה כשבר או כמספר מעורב: ⟦6 : 5 = ?⟧',a:'6/5',show:'⟦[6|5] = 1[1|5]⟧',ex:'⟦6 : 5 = [6|5] = 1[1|5]⟧.'},
+{t:'div',s:'write',src:F(22,'5ג'),q:'כתבי את המנה כשבר: ⟦9 : 10 = ?⟧',a:'9/10',ex:'⟦9 : 10 = [9|10]⟧ (= ⟦0.9⟧).'},
+{t:'div',s:'rem',src:F(23,'1'),q:'המדריך נתן חבל באורך 9 מטרים וביקש לחתוך אותו ל-4 חלקים שווים באורכם. מה יהיה אורכו של כל חלק (במטרים)?',a:'9/4',show:'⟦[9|4] = 2[1|4]⟧ מ׳',ex:'⟦9 : 4 = [9|4] = 2[1|4]⟧ מטר.'},
+{t:'div',s:'rem',src:F(23,'1ג'),q:'יואב חישב: ⟦9 : 4 = 2 (1)⟧. מה מייצגת השארית 1?',o:['מטר אחד של חבל שנשאר ועוד לא חולק','חלק אחד מתוך 4 החלקים','רבע מטר','ילד אחד שלא קיבל חבל'],ex:'כל חלק קיבל 2 מטרים (⟦4 * 2 = 8⟧), ונשאר מטר אחד. כשמחלקים גם אותו ל-4, כל חלק מקבל עוד ⟦[1|4]⟧ מטר: ⟦2[1|4]⟧.'},
+{t:'div',s:'rem',src:F(24,'2'),q:'כל קורת עץ באורך 5 מטרים, ומכל קורה מכינים 4 מדפים שווים. מה אורכו של כל מדף (במטרים)?',a:'5/4',show:'⟦[5|4] = 1[1|4]⟧ מ׳',ex:'⟦5 : 4 = [5|4] = 1[1|4]⟧ מטר.'},
+{t:'div',s:'rem',src:F(24,'2ב'),q:'אורך כל מדף הוא ⟦1[1|4]⟧ מטר. כמה זה בסנטימטרים?',a:'125',ex:'מטר = 100 ס״מ, ⟦[1|4]⟧ מטר = 25 ס״מ. ⟦100 + 25 = 125⟧ ס״מ.'},
+{t:'div',s:'rem',src:F(24,'3'),q:'5 חברים מחלקים ביניהם באופן שווה 21 ש״ח. כמה כסף קיבל כל אחד (בש״ח)?',a:'4.2',show:'⟦4[1|5] = 4.20⟧ ש״ח (4 ש״ח ו-20 אגורות)',ex:'⟦21 : 5 = 4[1|5]⟧. ⟦[1|5]⟧ שקל = 20 אגורות, כלומר 4 ש״ח ו-20 אגורות.'},
+{t:'div',s:'rem',src:F(24,'4א'),q:'16 מטרים של בד חולקו באופן שווה בין 5 כיתות. כמה מטרים קיבלה כל כיתה?',a:'16/5',show:'⟦[16|5] = 3[1|5]⟧ מ׳',ex:'⟦16 : 5 = [16|5] = 3[1|5]⟧ – בד אפשר לחתוך גם לחלקים.'},
+{t:'div',s:'rem',src:F(24,'4ב'),q:'במקרר 16 קרטיבים. מכניסים בדיוק 5 קרטיבים לכל קופסה. כמה קרטיבים יישארו מחוץ לקופסאות?',a:'1',ex:'⟦16 : 5 = 3 (1)⟧ – 3 קופסאות ונשאר קרטיב אחד. כאן לא חותכים את השארית (קרטיב לא חוצים 😉).'},
+{t:'div',s:'comp',src:F(25,'5'),c:'בחנות טבע: 3 ק״ג חליטת פירות מחלקים באופן שווה ל-2 קופסאות; 5 ק״ג חליטת לואיזה ולימונית ל-2 קופסאות; 6 ק״ג חליטת קמומיל ל-4 קופסאות.',q:'לאילו שני סוגי חליטות משקל קופסה שווה?',o:['פירות וקמומיל','פירות ולואיזה','לואיזה וקמומיל','לכל השלושה משקל שווה'],ex:'פירות: ⟦3 : 2 = 1[1|2]⟧ ק״ג. קמומיל: ⟦6 : 4 = 1[2|4] = 1[1|2]⟧ ק״ג. לואיזה: ⟦5 : 2 = 2[1|2]⟧ ק״ג.'},
+{t:'div',s:'rem',src:F(25,'5ב'),q:'5 ק״ג חליטת לואיזה חולקו באופן שווה ל-2 קופסאות. כמה <b>גרם</b> בכל קופסה?',a:'2500',ex:'⟦5 : 2 = 2[1|2]⟧ ק״ג = 2 ק״ג ו-500 גרם = 2,500 גרם.'},
+{t:'div',s:'share',src:F(25,'6א'),q:'במסיבה חילקו 3 פיצות באופן שווה. כל ילד קיבל ⟦[3|8]⟧ פיצה ולא נותרה פיצה. כמה ילדים היו?',a:'8',ex:'⟦3 : 8 = [3|8]⟧, לכן חילקו בין 8 ילדים.'},
+{t:'div',s:'share',src:F(25,'6ב'),q:'במסיבה חילקו פיצות באופן שווה ל-5 ילדים. כל ילד קיבל ⟦[3|5]⟧ פיצה ולא נותרה פיצה. כמה פיצות חילקו?',a:'3',ex:'⟦3 : 5 = [3|5]⟧, לכן היו 3 פיצות.'},
+{t:'div',s:'share',src:F(26,'7'),q:'המורה חילקה גבס באופן שווה ל-8 קופסאות, ובכל קופסה היו ⟦[3|8]⟧ ק״ג. כמה ק״ג גבס היו?',a:'3',ex:'⟦3 : 8 = [3|8]⟧, לכן היו 3 ק״ג.'},
+{t:'div',s:'rem',src:F(26,'7'),q:'מהו המשקל של ⟦[3|8]⟧ ק״ג בגרמים?',a:'375',ex:'ק״ג = 1,000 גרם. ⟦1000 : 8 = 125⟧, ו-⟦3 * 125 = 375⟧ גרם.'},
+{t:'div',s:'comp',src:F(26,'8'),q:'סדרי מהמנה הקטנה ביותר לגדולה ביותר: ⟦26 : 9⟧, ⟦15 : 7⟧, ⟦13 : 3⟧, ⟦15 : 4⟧',o:['⟦15 : 7 < 26 : 9 < 15 : 4 < 13 : 3⟧','⟦26 : 9 < 15 : 7 < 15 : 4 < 13 : 3⟧','⟦15 : 7 < 26 : 9 < 13 : 3 < 15 : 4⟧','⟦13 : 3 < 15 : 4 < 15 : 7 < 26 : 9⟧'],ex:'⟦15 : 7 = 2[1|7]⟧, ⟦26 : 9 = 2[8|9]⟧, ⟦15 : 4 = 3[3|4]⟧, ⟦13 : 3 = 4[1|3]⟧.'},
+{t:'div',s:'rem',src:F(27,'משימות נוספות 1'),q:'עומר קנה 4 מחברות מאותו סוג ושילם 17 ש״ח. מה המחיר של מחברת אחת (בש״ח)?',a:'4.25',show:'⟦4[1|4] = 4.25⟧ ש״ח',ex:'⟦17 : 4 = 4[1|4]⟧ ש״ח = 4 ש״ח ו-25 אגורות.'},
+{t:'div',s:'rem',src:F(27,'משימות נוספות 2'),q:'קבוצת מטיילים צועדת 35 ק״מ ב-4 ימים, אותו מרחק בכל יום. כמה ק״מ צועדים בכל יום?',a:'35/4',show:'⟦[35|4] = 8[3|4]⟧ ק״מ (8 ק״מ ו-750 מ׳)',ex:'⟦35 : 4 = 8[3|4]⟧ ק״מ. ⟦[3|4]⟧ ק״מ = 750 מטרים.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦[3|4] ☐ 4 : 3⟧',o:CMP,k:0,keep:1,ex:'⟦[3|4]⟧ קטן מ-1, ו-⟦4 : 3 = 1[1|3]⟧ גדול מ-1. לכן ⟦[3|4] < 4 : 3⟧.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦3 : 8 ☐ [3|7]⟧',o:CMP,k:0,keep:1,ex:'⟦3 : 8 = [3|8]⟧. אותו מונה – השבר עם המכנה הגדול קטן יותר: ⟦[3|8] < [3|7]⟧.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦12 : 12 ☐ [12|1]⟧',o:CMP,k:0,keep:1,ex:'⟦12 : 12 = 1⟧ ו-⟦[12|1] = 12⟧. לכן ⟦1 < 12⟧.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦5 : 20 ☐ [1|4]⟧',o:CMP,k:2,keep:1,ex:'⟦5 : 20 = [5|20] = [1|4]⟧. שווים.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦3 : 15 ☐ [1|3]⟧',o:CMP,k:0,keep:1,ex:'⟦3 : 15 = [3|15] = [1|5]⟧, ו-⟦[1|5] < [1|3]⟧.'},
+{t:'div',s:'comp',src:F(27,'3'),q:'בחרי את הסימן המתאים: ⟦21 : 7 ☐ [21|7]⟧',o:CMP,k:2,keep:1,ex:'קו השבר הוא חילוק: ⟦[21|7] = 21 : 7 = 3⟧. שווים.'},
+/* worksheets – div */
+{t:'div',s:'share',src:WS1+', שאלה 1',q:'שתי פיצות חולקו באופן שווה בין ארבעה ילדים. איזה חלק פיצה קיבל כל ילד?',a:'1/2',ex:'⟦2 : 4 = [2|4] = [1|2]⟧.'},
+{t:'div',s:'write',src:WS1+', שאלה 4',q:'פתרי: ⟦4 : 2 = ?⟧',a:'2',ex:'⟦4 : 2 = [4|2] = 2⟧. (גם ⟦[4|2]⟧ נכון, אבל כדאי לצמצם ל-2.)'},
+{t:'div',s:'rem',src:WS1+', שאלה 4',q:'פתרי: ⟦3 : 2 = ?⟧',a:'3/2',show:'⟦[3|2] = 1[1|2]⟧',ex:'⟦3 : 2 = [3|2] = 1[1|2]⟧.'},
+{t:'div',s:'comp',src:WS1+', שאלה 5',q:'מהו השבר הגדול ביותר?',o:['⟦[1|2]⟧','⟦[1|3]⟧','⟦[1|4]⟧'],ex:'כשהמונה זהה (1), השבר עם המכנה הקטן ביותר גדול ביותר: חצי > שליש > רבע.'},
+{t:'div',s:'comp',src:WS1+', שאלה 6',q:'סדרי מהקטן לגדול: ⟦[2|4]⟧, ⟦[3|4]⟧, ⟦[1|4]⟧',o:['⟦[1|4] < [2|4] < [3|4]⟧','⟦[3|4] < [2|4] < [1|4]⟧','⟦[2|4] < [1|4] < [3|4]⟧'],ex:'אותו מכנה – משווים מונים: ⟦1 < 2 < 3⟧.'},
+{t:'div',s:'share',src:WS1+', שאלה 7',q:'חילקו 2 ק״ג קמח באופן שווה בין 4 קבוצות. כמה ק״ג קיבלה כל קבוצה?',a:'1/2',ex:'⟦2 : 4 = [2|4] = [1|2]⟧ ק״ג.'},
+{t:'div',s:'share',src:WS1+', שאלה 8',q:'בכל שקית יש ⟦[1|2]⟧ ק״ג סוכר. כמה שקיות אפשר למלא מ-2 ק״ג סוכר?',a:'4',ex:'בכל ק״ג יש 2 חצאים, ב-2 ק״ג – 4 חצאים: 4 שקיות.'},
+{t:'div',s:'share',src:WS2+', שאלה 1',q:'שלוש חפיסות שוקולד חולקו באופן שווה בין חמישה ילדים. איזה חלק מחפיסה קיבל כל ילד?',a:'3/5',ex:'⟦3 : 5 = [3|5]⟧.'},
+{t:'div',s:'write',src:WS2+', שאלה 3',q:'פתרי: ⟦4 : 3 = ?⟧',a:'4/3',show:'⟦[4|3] = 1[1|3]⟧',ex:'⟦4 : 3 = [4|3] = 1[1|3]⟧.'},
+{t:'div',s:'write',src:WS2+', שאלה 3',q:'פתרי: ⟦8 : 1 = ?⟧',a:'8',ex:'⟦8 : 1 = [8|1] = 8⟧. כדאי לכתוב את התשובה הפשוטה: 8.'},
+{t:'div',s:'write',src:WS2+', שאלה 4',q:'פתרי: ⟦4 : 6 = ?⟧',a:'4/6',ex:'⟦4 : 6 = [4|6]⟧ (= ⟦[2|3]⟧ אחרי צמצום).'},
+{t:'div',s:'write',src:WS2+', שאלה 5',q:'איזה שבר מתאים לתיאור: "שלושה שלמים חלקי חמש"?',o:['⟦[3|5]⟧','⟦3.5⟧','⟦[5|3]⟧','⟦[4|5]⟧'],ex:'"שלושה שלמים חלקי חמש" = ⟦3 : 5 = [3|5]⟧. שימי לב: ⟦3.5⟧ (שלוש וחצי) זה מספר אחר לגמרי! בין 3 ל-5 כותבים נקודתיים ⟦:⟧, לא נקודה.'},
+{t:'div',s:'write',src:WS2+', שאלה 5',q:'איזה שבר מתאים לתיאור: "חמישה שלמים לחלק לשלושה"?',o:['⟦[5|3]⟧','⟦[3|5]⟧','⟦[5|4]⟧','⟦5.3⟧'],ex:'⟦5 : 3 = [5|3]⟧.'},
+{t:'div',s:'comp',src:WS2+', שאלה 6 (טעות בדף)',q:'<b>בלי לחשב,</b> סדרי מהתוצאה הקטנה לגדולה: ⟦6 : 10⟧, ⟦2 : 10⟧, ⟦3 : 6⟧, ⟦7 : 5⟧',o:['⟦2 : 10 < 3 : 6 < 6 : 10 < 7 : 5⟧','⟦2 : 10 < 6 : 10 < 3 : 6 < 7 : 5⟧','⟦3 : 6 < 2 : 10 < 6 : 10 < 7 : 5⟧','⟦7 : 5 < 6 : 10 < 3 : 6 < 2 : 10⟧'],ex:'משווים לחצי! ⟦3 : 6⟧ זה בדיוק חצי (3 הוא חצי של 6). ⟦6 : 10⟧ יותר מחצי (חצי של 10 הוא 5). ⟦2 : 10⟧ פחות מחצי. ⟦7 : 5⟧ יותר מ-1. לכן: ⟦0.2 < 0.5 < 0.6 < 1.4⟧.'},
+{t:'div',s:'share',src:WS2+', שאלה 7',q:'חילקו 3 ק״ג קמח באופן שווה לחמש קבוצות. כמה ק״ג קמח חילקו <b>בסך הכול</b>?',a:'3',ex:'כל קבוצה קיבלה ⟦3 : 5 = [3|5]⟧ ק״ג, ובסך הכול חילקו את כל ה-3 ק״ג: ⟦5 * [3|5] = 3⟧.'},
+{t:'div',s:'share',src:WS2+', שאלה 8',q:'חילקו 2 ק״ג סוכר לקבוצות. כל קבוצה קיבלה ⟦[2|5]⟧ ק״ג. לכמה קבוצות חילקו?',a:'5',ex:'⟦2 : 5 = [2|5]⟧ – כלומר חילקו ל-5 קבוצות.'},
+
+/* ---------- dec ---------- */
+{t:'dec',s:'line',src:F(29,'2'),f:nl({min:0,max:2,minor:10}),q:'לכמה חלקים שווים מחולק כל קטע יחידה בישר המספרים?',a:'10',ex:'בין 0 ל-1 יש 10 קטעים קטנים – כל אחד הוא עשירית (⟦0.1⟧).'},
+{t:'dec',s:'line',src:F(29,'2ב'),f:nl({min:0,max:2,minor:10,pts:[[0.3,'א'],[0.6,'ב'],[1.6,'ג'],[1.7,'ד']]}),q:'איזו אות מסמנת את המספר ⟦1[6|10]⟧?',o:['ג','א','ב','ד'],ex:'⟦1[6|10] = 1.6⟧: אחרי 1 סופרים 6 עשיריות.'},
+{t:'dec',s:'line',src:F(29,'2ב'),f:nl({min:0,max:2,minor:10,pts:[[0.3,'א'],[0.4,'ב'],[1.2,'ג'],[1.7,'ד']]}),q:'איזו אות מסמנת את המספר ⟦[3|10]⟧?',o:['א','ב','ג','ד'],ex:'⟦[3|10] = 0.3⟧ – שלוש עשיריות אחרי 0.'},
+{t:'dec',s:'todec',src:F(29,'3'),q:'כתבי כמספר עשרוני: ⟦[2|100] = ?⟧',a:'0.02',ex:'שתי מאיות: ⟦0.02⟧ (ספרת המאיות היא השנייה אחרי הנקודה).'},
+{t:'dec',s:'todec',src:F(29,'3'),q:'כתבי כמספר עשרוני: ⟦[30|100] = ?⟧',a:'0.3',ex:'⟦[30|100] = 0.30 = 0.3⟧.'},
+{t:'dec',s:'todec',src:F(29,'3'),q:'כתבי כמספר עשרוני: ⟦[74|100] = ?⟧',a:'0.74',ex:'⟦[74|100] = 0.74⟧.'},
+{t:'dec',s:'tofrac',src:F(29,'3'),q:'⟦0.06⟧ כשבר פשוט הוא:',o:['⟦[6|100]⟧','⟦[6|10]⟧','⟦[6|1000]⟧','⟦[60|100]⟧'],ex:'הספרה 6 במקום המאיות: ⟦0.06 = [6|100]⟧.'},
+{t:'dec',s:'tofrac',src:F(29,'3'),q:'⟦0.55⟧ כשבר פשוט הוא:',o:['⟦[55|100]⟧','⟦[55|10]⟧','⟦[5|10]⟧','⟦[55|1000]⟧'],ex:'שתי ספרות אחרי הנקודה = מאיות: ⟦0.55 = [55|100]⟧.'},
+{t:'dec',s:'ord',src:F(29,'3ג'),q:'האם ⟦[6|10]⟧ ו-⟦0.60⟧ מסומנים באותה נקודה על ישר המספרים?',o:['כן, הם שווים','לא, ⟦0.60⟧ גדול יותר','לא, ⟦[6|10]⟧ גדול יותר'],ex:'⟦[6|10] = 0.6 = 0.60⟧ – אפס בסוף מספר עשרוני לא משנה את ערכו.'},
+{t:'dec',s:'line',src:F(30,'4'),f:nl({min:0,max:3,minor:5}),q:'לכמה חלקים שווים מחולק כל קטע יחידה בישר המספרים?',a:'5',ex:'בין 0 ל-1 יש 5 קטעים – כל אחד הוא חמישית (⟦[1|5]⟧ = ⟦0.2⟧).'},
+{t:'dec',s:'line',src:F(30,'4ג'),f:nl({min:0,max:3,minor:5}),q:'על ישר המספרים שבו כל יחידה מחולקת לחמישיות, איפה נמצא ⟦[7|10]⟧?',o:['בדיוק באמצע בין ⟦[3|5]⟧ ל-⟦[4|5]⟧','על השנתה של ⟦[3|5]⟧','על השנתה של ⟦[4|5]⟧','אחרי 1'],ex:'⟦[3|5] = [6|10]⟧ ו-⟦[4|5] = [8|10]⟧, לכן ⟦[7|10]⟧ נמצא בדיוק באמצע ביניהם.'},
+{t:'dec',s:'line',src:F(30,'4'),f:nl({min:0,max:3,minor:5,pts:[[0.8,'א'],[1.2,'ב'],[2.4,'ג'],[2.5,'ד']]}),q:'איזו אות מסמנת את ⟦2[1|2]⟧?',o:['ד','ג','ב','א'],ex:'⟦2[1|2] = 2.5⟧ – באמצע בין 2 ל-3. היא לא על שנתה, כי השנתות הן בחמישיות (⟦2.4⟧, ⟦2.6⟧).'},
+{t:'dec',s:'line',src:F(31,'5ג'),q:'כתבי מספר עשרוני שגדול מ-⟦0.3⟧ וקטן מ-⟦0.4⟧.',a:null,r:[0.3,0.4],show:'למשל ⟦0.35⟧ (או ⟦0.31⟧, ⟦0.375⟧...)',ex:'אפשר להוסיף ספרה: ⟦0.30 < 0.35 < 0.40⟧.'},
+{t:'dec',s:'line',src:F(31,'5ד'),q:'בין אילו שתי מאיות נמצא המספר ⟦0.325⟧?',o:['בין ⟦0.32⟧ ל-⟦0.33⟧','בין ⟦0.3⟧ ל-⟦0.31⟧','בין ⟦0.33⟧ ל-⟦0.34⟧','בין ⟦0.4⟧ ל-⟦0.5⟧'],ex:'⟦0.320 < 0.325 < 0.330⟧ – בדיוק באמצע.'},
+{t:'dec',s:'line',src:F(32,'6א'),q:'נקודה נמצאת בדיוק באמצע בין ⟦0.24⟧ ל-⟦0.25⟧. איזה מספר היא מייצגת?',a:'0.245',ex:'⟦0.24 = 0.240⟧, ⟦0.25 = 0.250⟧. באמצע: ⟦0.245⟧.'},
+{t:'dec',s:'line',src:F(32,'6ב'),q:'כתבי מספר שנמצא בין ⟦0.2⟧ ל-⟦0.3⟧.',a:null,r:[0.2,0.3],show:'למשל ⟦0.25⟧',ex:'⟦0.20 < 0.25 < 0.30⟧ (גם ⟦0.21⟧, ⟦0.28⟧, ⟦0.235⟧ נכונים).'},
+{t:'dec',s:'ord',src:F(32,'6ג'),q:'נעמה כתבה ⟦0.28⟧ ועומר כתב ⟦0.235⟧ כמספר בין ⟦0.2⟧ ל-⟦0.3⟧. מי צודק?',o:['שניהם צודקים','רק נעמה','רק עומר','אף אחד'],ex:'⟦0.200 < 0.235 < 0.300⟧ וגם ⟦0.20 < 0.28 < 0.30⟧. בין שני מספרים יש הרבה מספרים.'},
+{t:'dec',s:'line',src:F(32,'6ה'),q:'כתבי מספר שנמצא בין ⟦[1|10]⟧ ל-⟦[2|10]⟧.',a:null,r:[0.1,0.2],show:'למשל ⟦0.15⟧',ex:'⟦[1|10] = 0.1⟧, ⟦[2|10] = 0.2⟧. מספר ביניהם: ⟦0.15⟧.'},
+{t:'dec',s:'ord',src:F(33,'7'),q:'איזה מהמספרים <b>קטן</b> מ-⟦[1|2]⟧?',o:['⟦0.45⟧','⟦0.76⟧','⟦[3|5]⟧','⟦0.912⟧'],ex:'⟦[1|2] = 0.5⟧. ⟦0.45 < 0.5⟧. (⟦[3|5] = 0.6⟧).'},
+{t:'dec',s:'ord',src:F(33,'7'),q:'איזה מהמספרים <b>גדול</b> מ-⟦[1|2]⟧?',o:['⟦[3|5]⟧','⟦0.195⟧','⟦0.45⟧','⟦0.405⟧'],ex:'⟦[3|5] = [6|10] = 0.6⟧, וזה יותר מ-⟦0.5⟧.'},
+{t:'dec',s:'todec',src:F(33,'8'),q:'⟦[3|100]⟧ שווה ל:',o:['⟦0.03⟧','⟦0.3⟧','⟦0.003⟧','⟦3.100⟧'],ex:'שלוש מאיות: ⟦0.03⟧.'},
+{t:'dec',s:'todec',src:F(33,'8'),q:'"שתי אלפיות" שווה ל:',o:['⟦0.002⟧','⟦0.02⟧','⟦0.2⟧','⟦2.1000⟧'],ex:'אלפיות = הספרה השלישית אחרי הנקודה: ⟦[2|1000] = 0.002⟧.'},
+{t:'dec',s:'todec',src:F(33,'8'),q:'⟦[20|1000]⟧ שווה ל:',o:['⟦0.02⟧','⟦0.2⟧','⟦0.002⟧','⟦20.1⟧'],ex:'⟦[20|1000] = [2|100] = 0.02⟧ – שתי מאיות.'},
+{t:'dec',s:'tofrac',src:F(34,'9א'),q:'⟦0.05⟧ כשבר פשוט:',o:['⟦[5|100]⟧','⟦[5|10]⟧','⟦[5|1000]⟧','⟦[1|5]⟧'],ex:'⟦0.05⟧ – חמש מאיות: ⟦[5|100]⟧.'},
+{t:'dec',s:'tofrac',src:F(34,'9א'),q:'⟦0.009⟧ כשבר פשוט:',o:['⟦[9|1000]⟧','⟦[9|100]⟧','⟦[9|10]⟧','⟦[900|1000]⟧'],ex:'הספרה 9 במקום האלפיות: ⟦[9|1000]⟧.'},
+{t:'dec',s:'tofrac',src:F(34,'9א'),q:'⟦2.007⟧ כמספר מעורב:',o:['⟦2[7|1000]⟧','⟦2[7|100]⟧','⟦2[7|10]⟧','⟦[2|7]⟧'],ex:'2 שלמים ו-7 אלפיות: ⟦2[7|1000]⟧.'},
+{t:'dec',s:'tofrac',src:F(34,'9א'),q:'⟦3.08⟧ כמספר מעורב:',o:['⟦3[8|100]⟧','⟦3[8|10]⟧','⟦3[8|1000]⟧','⟦[3|8]⟧'],ex:'3 שלמים ו-8 מאיות: ⟦3[8|100]⟧.'},
+{t:'dec',s:'tofrac',src:F(34,'9א'),q:'⟦1.92⟧ כמספר מעורב:',o:['⟦1[92|100]⟧','⟦1[92|10]⟧','⟦1[92|1000]⟧','⟦[1|92]⟧'],ex:'⟦1.92 = 1[92|100]⟧.'},
+{t:'dec',s:'ord',src:F(34,'9ב'),q:'בעזרת הספרות 6, 0, 5, 9 (כל ספרה פעם אחת) בנו מספרים גדולים מ-⟦0.5⟧ וקטנים מ-⟦0.6⟧. איזה מספר מתאים?',o:['⟦0.596⟧','⟦0.659⟧','⟦0.6059⟧','⟦0.0569⟧'],ex:'מספר בין ⟦0.5⟧ ל-⟦0.6⟧ מתחיל ב-⟦0.5...⟧: ⟦0.596⟧ (או ⟦0.569⟧).'},
+{t:'dec',s:'todec',src:F(34,'9ג'),q:'כתבי כמספר עשרוני: ⟦[4|1000] = ?⟧',a:'0.004',ex:'ארבע אלפיות: ⟦0.004⟧.'},
+{t:'dec',s:'todec',src:F(34,'9ג'),q:'כתבי כמספר עשרוני: ⟦3[5|100] = ?⟧',a:'3.05',ex:'5 מאיות → ⟦0.05⟧, ולכן ⟦3.05⟧ (לא ⟦3.5⟧!).'},
+{t:'dec',s:'todec',src:F(34,'9ג'),q:'כתבי כמספר עשרוני: ⟦6[2|1000] = ?⟧',a:'6.002',ex:'⟦6.002⟧.'},
+{t:'dec',s:'todec',src:F(34,'9ג'),q:'כתבי כמספר עשרוני: ⟦4[46|1000] = ?⟧',a:'4.046',ex:'46 אלפיות → ⟦0.046⟧, לכן ⟦4.046⟧.'},
+{t:'dec',s:'todec',src:F(35,'10ב'),q:'כתבי כמספר עשרוני: ⟦[4|5] = ?⟧',a:'0.8',ex:'מרחיבים למכנה 10: ⟦[4|5] = [8|10] = 0.8⟧.'},
+{t:'dec',s:'todec',src:F(35,'10ב'),q:'כתבי כמספר עשרוני: ⟦[2|5] = ?⟧',a:'0.4',ex:'⟦[2|5] = [4|10] = 0.4⟧.'},
+{t:'dec',s:'todec',src:F(35,'10ב'),q:'כתבי כמספר עשרוני: ⟦1[3|5] = ?⟧',a:'1.6',ex:'⟦[3|5] = [6|10] = 0.6⟧, לכן ⟦1.6⟧.'},
+{t:'dec',s:'todec',src:F(35,'10ב'),q:'כתבי כמספר עשרוני: ⟦2[1|2] = ?⟧',a:'2.5',ex:'⟦[1|2] = [5|10] = 0.5⟧, לכן ⟦2.5⟧.'},
+{t:'dec',s:'todec',src:F(35,'11'),q:'כתבי כמספר עשרוני: ⟦[1|50] = ?⟧',a:'0.02',ex:'מרחיבים פי 2: ⟦[1|50] = [2|100] = 0.02⟧.'},
+{t:'dec',s:'todec',src:F(35,'11'),q:'כתבי כמספר עשרוני: ⟦[15|20] = ?⟧',a:'0.75',ex:'מרחיבים פי 5: ⟦[15|20] = [75|100] = 0.75⟧.'},
+{t:'dec',s:'todec',src:F(35,'11'),q:'כתבי כמספר עשרוני: ⟦[5|25] = ?⟧',a:'0.2',ex:'מרחיבים פי 4: ⟦[5|25] = [20|100] = 0.2⟧ (או מצמצמים: ⟦[1|5]⟧).'},
+{t:'dec',s:'todec',src:F(35,'11'),q:'כתבי כמספר עשרוני: ⟦[3|4] = ?⟧',a:'0.75',ex:'מרחיבים פי 25: ⟦[3|4] = [75|100] = 0.75⟧.'},
+{t:'dec',s:'line',src:F(36,'12'),f:nl({min:0,max:3,minor:4,lab:[2,3],pts:[[0.5,'א'],[1.25,'ב'],[2.75,'ג']]}),q:'על ישר המספרים מסומנים רק 2 ו-3. איזה מספר מסומן בנקודה ב?',a:'1.25',show:'⟦1.25 = 1[1|4]⟧',ex:'בין 2 ל-3 יש 4 קטעים, לכן כל קטע הוא ⟦[1|4] = 0.25⟧. סופרים אחורה: 0 הוא השנתה הארוכה הראשונה. ב היא 5 קטעים מ-0: ⟦5 * 0.25 = 1.25⟧.'},
+{t:'dec',s:'shape',src:F(37,'13'),f:circ(5,1),q:'איזה חלק מהעיגול צבוע? כתבי כמספר עשרוני.',a:'0.2',ex:'העיגול מחולק ל-5, וחלק אחד צבוע: ⟦[1|5] = [2|10] = 0.2⟧.'},
+{t:'dec',s:'shape',src:F(37,'13'),f:circ(4,3),q:'איזה חלק מהעיגול צבוע? כתבי כמספר עשרוני.',a:'0.75',ex:'⟦[3|4] = [75|100] = 0.75⟧.'},
+{t:'dec',s:'shape',src:F(37,'13'),f:circ(10,4),q:'איזה חלק מהעיגול צבוע? כתבי כמספר עשרוני.',a:'0.4',ex:'10 חלקים, 4 צבועים: ⟦[4|10] = 0.4⟧.'},
+{t:'dec',s:'shape',src:F(37,'13'),f:circ(4,3),q:'איך אומרים במילים את החלק הצבוע כמספר עשרוני?',o:['שבעים וחמש מאיות','שבע וחצי עשיריות','שלוש רבעים מאיות','שבעים וחמש עשיריות'],ex:'⟦[3|4] = 0.75⟧ – שבעים וחמש מאיות.'},
+{t:'dec',s:'shape',src:F(38,'13ב'),f:circ(8,1),q:'איזה חלק מהעיגול צבוע? כתבי כמספר עשרוני.',a:'0.125',ex:'⟦[1|8]⟧. רבע הוא ⟦0.25⟧, ושמינית היא חצי מרבע: ⟦0.125⟧ (או ⟦[1|8] = [125|1000]⟧).'},
+{t:'dec',s:'todec',src:F(38,'13ב'),q:'כתבי את השבר ⟦[5|8]⟧ כמספר עשרוני.',a:'0.625',ex:'⟦[1|8] = 0.125⟧, לכן ⟦[5|8] = 5 * 0.125 = 0.625⟧.'},
+{t:'dec',s:'todec',src:F(38,'13ג'),q:'כתבי כמספר עשרוני: ⟦[7|40] = ?⟧',a:'0.175',ex:'מרחיבים פי 25: ⟦[7|40] = [175|1000] = 0.175⟧.'},
+{t:'dec',s:'todec',src:F(38,'13ג'),q:'כתבי כמספר עשרוני: ⟦[23|500] = ?⟧',a:'0.046',ex:'מרחיבים פי 2: ⟦[23|500] = [46|1000] = 0.046⟧.'},
+{t:'dec',s:'todec',src:F(38,'13ג'),q:'כתבי כמספר עשרוני: ⟦1[6|250] = ?⟧',a:'1.024',ex:'מרחיבים פי 4: ⟦[6|250] = [24|1000] = 0.024⟧, לכן ⟦1.024⟧.'},
+{t:'dec',s:'todec',src:F(40,'1'),q:'כתבי כמספר עשרוני: ⟦[3|25] = ?⟧',a:'0.12',ex:'מרחיבים פי 4: ⟦[3|25] = [12|100] = 0.12⟧.'},
+{t:'dec',s:'todec',src:F(40,'1'),q:'כתבי כמספר עשרוני: ⟦[1|20] = ?⟧',a:'0.05',ex:'מרחיבים פי 5: ⟦[1|20] = [5|100] = 0.05⟧.'},
+{t:'dec',s:'todec',src:F(40,'1'),q:'כתבי כמספר עשרוני: ⟦[15|1000] = ?⟧',a:'0.015',ex:'15 אלפיות: ⟦0.015⟧.'},
+{t:'dec',s:'todec',src:F(40,'1'),q:'⟦[4|5]⟧ במילים, כמספר עשרוני:',o:['שמונה עשיריות','ארבע חמישיות עשרוניות','ארבע עשיריות','שמונה מאיות'],ex:'⟦[4|5] = [8|10] = 0.8⟧ – שמונה עשיריות.'},
+{t:'dec',s:'tofrac',src:F(41,'2'),q:'איזה מספר שווה ל-⟦1.04⟧?',o:['⟦1[4|100]⟧','⟦1[4|10]⟧','⟦1.4⟧','⟦1.40⟧'],ex:'⟦1.04⟧ = שלם וארבע מאיות = ⟦1[4|100]⟧. (⟦1.4 = 1.40 = 1[4|10]⟧ זה מספר אחר.)'},
+{t:'dec',s:'tofrac',src:F(41,'2'),q:'איזה מספר שווה ל-"ארבע מאיות"?',o:['⟦0.04⟧','⟦0.4⟧','⟦0.40⟧','⟦4.100⟧'],ex:'⟦[4|100] = 0.04⟧.'},
+{t:'dec',s:'line',src:F(41,'3'),f:nl({min:0,max:2,minor:10,pts:[[1.4,'א']]}),q:'איזה מספר עשרוני מסומן בנקודה א?',a:'1.4',ex:'אחרי 1 סופרים 4 עשיריות: ⟦1.4⟧.'},
+{t:'dec',s:'line',src:F(41,'3'),f:nl({min:0,max:2,minor:4,pts:[[0.75,'א']]}),q:'כל יחידה מחולקת ל-4. איזה מספר עשרוני מסומן בנקודה א?',a:'0.75',ex:'כל קטע הוא ⟦[1|4] = 0.25⟧. א נמצאת אחרי 3 קטעים: ⟦[3|4] = 0.75⟧.'},
+{t:'dec',s:'shape',src:F(42,'4'),f:grid(60),q:'הריבוע מחולק ל-100 משבצות שוות. איזה חלק צבוע? כתבי כמספר עשרוני.',a:'0.6',ex:'60 מתוך 100: ⟦[60|100] = 0.60 = 0.6⟧.'},
+{t:'dec',s:'shape',src:F(42,'4'),q:'ריבוע מחולק ל-100 משבצות. כמה משבצות צריך לצבוע כדי לייצג את ⟦0.25⟧?',a:'25',ex:'⟦0.25 = [25|100]⟧ – 25 משבצות.'},
+{t:'dec',s:'shape',src:F(42,'4'),f:grid(75),q:'איזה חלק מהריבוע צבוע? (כתבי כמספר עשרוני)',a:'0.75',ex:'75 משבצות מתוך 100: ⟦0.75⟧.'},
+/* worksheets – dec */
+{t:'dec',s:'line',src:WS1+', שאלה 9',f:nl({min:0,max:1,minor:4,lab:[0,1],pts:[[0.25,'א'],[0.5,'ב'],[0.75,'ג']]}),q:'הקטע בין 0 ל-1 מחולק ל-4 חלקים שווים. איזו נקודה מסמנת את ⟦[3|4]⟧?',o:['ג','ב','א'],ex:'⟦[3|4]⟧ – 3 קטעים מתוך 4 אחרי 0.'},
+{t:'dec',s:'todec',src:WS1+', שאלה 10',q:'הפכי למספר עשרוני: ⟦[25|100] = ?⟧',a:'0.25',ex:'⟦0.25⟧.'},
+{t:'dec',s:'line',src:WS2+', שאלה 9',f:nl({min:0,max:2,minor:10,pts:[[0.3,'א'],[0.4,'ב'],[1.2,'ג'],[1.7,'ד']]}),q:'כל יחידה בישר המספרים מחולקת לעשרה חלקים שווים. איזו נקודה מסמנת את ⟦1.2⟧?',o:['ג','ד','ב','א'],ex:'אחרי 1 – עוד 2 עשיריות: ⟦1.2⟧.'},
+{t:'dec',s:'line',src:WS2+', שאלה 9',f:nl({min:0,max:2,minor:10,pts:[[0.3,'א'],[0.4,'ב'],[1.2,'ג'],[1.7,'ד']]}),q:'איזו נקודה מסמנת את ⟦[4|10]⟧?',o:['ב','א','ג','ד'],ex:'⟦[4|10] = 0.4⟧ – ארבע עשיריות אחרי 0.'},
+{t:'dec',s:'todec',src:WS2+', שאלה 10',q:'כתבי כמספר עשרוני: ⟦[39|100] = ?⟧',a:'0.39',ex:'⟦0.39⟧.'},
+{t:'dec',s:'todec',src:WS2+', שאלה 10 (טעות בדף)',q:'כתבי כמספר עשרוני: ⟦1[1|2] = ?⟧',a:'1.5',ex:'⟦1[1|2]⟧ = שלם אחד וחצי. חצי = ⟦[5|10] = 0.5⟧, לכן ⟦1.5⟧. (בדף נכתב ⟦2.1⟧ – זה לא נכון: הספרות של השבר לא "עוברות" לנקודה.)'},
+{t:'dec',s:'ord',src:WS2+', שאלה 11',q:'כתבי מספר שנמצא בין ⟦0.8⟧ ל-⟦0.9⟧.',a:null,r:[0.8,0.9],show:'למשל ⟦0.85⟧',ex:'⟦0.80 < 0.85 < 0.90⟧.'},
+
+/* ---------- part ---------- */
+{t:'part',s:'calc',src:F(65,'1'),q:'מאיה אפתה 6 פיצות, ועל ⟦[1|2]⟧ מהפיצות פיזרה זיתים. על כמה פיצות שלמות יש זיתים?',a:'3',ex:'⟦[1|2]⟧ מ-6 = ⟦6 : 2 = 3⟧.'},
+{t:'part',s:'calc',src:F(66,'2'),q:'הקבוצה הביאה 6 עוגות ואכלה ⟦[1|3]⟧ מהעוגות. כמה עוגות אכלו?',a:'2',ex:'⟦[1|3]⟧ של 6: ⟦6 : 3 = 2⟧, או ⟦[1|3] * 6 = 2⟧.'},
+{t:'part',s:'calc',src:F(66,'ד'),q:'איזה תרגיל מתאר "⟦[1|2]⟧ של 6"?',o:['⟦[1|2] * 6⟧','⟦[1|2] + 6⟧','⟦6 - [1|2]⟧','⟦[1|2] : 6⟧'],ex:'"של" = כפל: ⟦[1|2] * 6 = 3⟧.'},
+{t:'part',s:'calc',src:F(67,'3'),f:dots(10,5),q:'בשקית 10 סוכריות. ⟦[1|5]⟧ מהן בטעם לימון. כמה סוכריות בטעם לימון?',a:'2',ex:'מחלקים ל-5 קבוצות שוות: ⟦10 : 5 = 2⟧. או: ⟦[1|5] * 10 = 2⟧.'},
+{t:'part',s:'calc',src:F(67,'3ב'),q:'נעמה חישבה ⟦[1|5]⟧ של 10 בעזרת ⟦10 : 5 = 2⟧. עומר חישב ⟦[1|5] * 10 = 2⟧. מי צודק?',o:['שניהם צודקים','רק נעמה','רק עומר','אף אחד'],ex:'חלק אחד מתוך 5 – אפשר לחלק ל-5 או לכפול ב-⟦[1|5]⟧. התוצאה זהה.'},
+{t:'part',s:'calc',src:F(67,'3ג'),q:'בשקית 18 סוכריות. ⟦[1|6]⟧ מהן בטעם לימון. כמה סוכריות בטעם לימון?',a:'3',ex:'⟦18 : 6 = 3⟧.'},
+{t:'part',s:'comp',src:F(68,'4'),q:'הדס ויואב קנו כל אחד 12 משרוקיות. ⟦[1|4]⟧ מהמשרוקיות של הדס אדומות, ו-⟦[1|3]⟧ מהמשרוקיות של יואב אדומות. <b>בלי לחשב:</b> למי יותר משרוקיות אדומות?',o:['ליואב','להדס','לשניהם אותו מספר'],ex:'⟦[1|3] > [1|4]⟧, ושניהם מאותה כמות (12). יואב: 4, הדס: 3.'},
+{t:'part',s:'calc',src:F(68,'4ב'),q:'⟦[1|3]⟧ מ-12 המשרוקיות של יואב אדומות. כמה משרוקיות אדומות יש ליואב?',a:'4',ex:'⟦12 : 3 = 4⟧.'},
+{t:'part',s:'calc',src:F(68,'4ב'),q:'⟦[1|4]⟧ מ-12 המשרוקיות של הדס אדומות. כמה משרוקיות אדומות יש להדס?',a:'3',ex:'⟦12 : 4 = 3⟧.'},
+{t:'part',s:'comp',src:F(69,'5'),q:'<b>בלי לחשב,</b> סדרי מהתוצאה הגדולה ביותר לקטנה ביותר: ⟦[1|3] * 18⟧, ⟦[1|9] * 18⟧, ⟦18 * [1|6]⟧, ⟦[1|3] * 27⟧',o:['⟦[1|3] * 27⟧, ⟦[1|3] * 18⟧, ⟦18 * [1|6]⟧, ⟦[1|9] * 18⟧','⟦[1|9] * 18⟧, ⟦18 * [1|6]⟧, ⟦[1|3] * 18⟧, ⟦[1|3] * 27⟧','⟦[1|3] * 18⟧, ⟦[1|3] * 27⟧, ⟦18 * [1|6]⟧, ⟦[1|9] * 18⟧','⟦[1|3] * 27⟧, ⟦18 * [1|6]⟧, ⟦[1|3] * 18⟧, ⟦[1|9] * 18⟧'],ex:'⟦[1|3] * 27 = 9⟧, ⟦[1|3] * 18 = 6⟧, ⟦[1|6] * 18 = 3⟧, ⟦[1|9] * 18 = 2⟧.'},
+{t:'part',s:'calc',src:F(69,'5ב'),q:'פתרי: ⟦[1|9] * 18 = ?⟧',a:'2',ex:'⟦18 : 9 = 2⟧.'},
+{t:'part',s:'calc',src:F(69,'5ב'),q:'פתרי: ⟦[1|3] * 27 = ?⟧',a:'9',ex:'⟦27 : 3 = 9⟧.'},
+{t:'part',s:'word',src:F(70,'6'),q:'בקופסה של נעמה 24 כדורים קופצניים. ⟦[1|8]⟧ מהם בצבע כחול. כמה כדורים כחולים?',a:'3',ex:'⟦24 : 8 = 3⟧.'},
+{t:'part',s:'word',src:F(70,'6ב'),q:'בקופסה של אלון 24 כדורים קופצניים. ⟦[3|8]⟧ מהם בצבע כחול. כמה כדורים כחולים?',a:'9',ex:'⟦[1|8]⟧ של 24 הוא 3, ולכן ⟦[3|8]⟧ הם ⟦3 * 3 = 9⟧.'},
+{t:'part',s:'calc',src:F(70,'7'),f:dots(16,4),q:'כמה עיגולים הם ⟦[3|4]⟧ מהעיגולים שבציור?',a:'12',ex:'16 עיגולים. ⟦[1|4]⟧ = ⟦16 : 4 = 4⟧, ולכן ⟦[3|4] = 3 * 4 = 12⟧.'},
+{t:'part',s:'calc',src:F(70,'7'),f:dots(25,5),q:'כמה עיגולים הם ⟦[4|5]⟧ מהעיגולים שבציור?',a:'20',ex:'25 עיגולים. ⟦[1|5]⟧ = 5, לכן ⟦[4|5] = 4 * 5 = 20⟧.'},
+{t:'part',s:'calc',src:F(70,'7'),f:dots(21,7),q:'כמה עיגולים הם ⟦[5|7]⟧ מהעיגולים שבציור?',a:'15',ex:'21 עיגולים. ⟦[1|7]⟧ = ⟦21 : 7 = 3⟧, לכן ⟦[5|7] = 5 * 3 = 15⟧.'},
+{t:'part',s:'calc',src:F(70,'7'),f:dots(15,5),q:'כמה עיגולים הם ⟦[2|3]⟧ מהעיגולים שבציור?',a:'10',ex:'15 עיגולים. ⟦[1|3]⟧ = 5, לכן ⟦[2|3] = 2 * 5 = 10⟧.'},
+{t:'part',s:'comp',src:F(71,'8'),q:'כל כיתה קיבלה 30 מעדני חלב. בכיתה ו׳1 חילקו ⟦[5|6]⟧ מהמעדנים, ובכיתה ו׳2 חילקו ⟦[4|5]⟧. באיזו כיתה חילקו יותר?',o:['ו׳1','ו׳2','אותו מספר'],ex:'ו׳1: ⟦[5|6] * 30 = 25⟧. ו׳2: ⟦[4|5] * 30 = 24⟧. (וגם: ⟦[5|6]⟧ חסר ⟦[1|6]⟧ עד שלם, ו-⟦[4|5]⟧ חסר ⟦[1|5]⟧ שהוא יותר.)'},
+{t:'part',s:'calc',src:F(71,'8ב'),q:'כמה הם ⟦[4|5]⟧ של 30?',a:'24',ex:'⟦30 : 5 = 6⟧, ⟦6 * 4 = 24⟧.'},
+{t:'part',s:'calc',src:F(71,'8ב'),q:'כמה הם ⟦[5|6]⟧ של 30?',a:'25',ex:'⟦30 : 6 = 5⟧, ⟦5 * 5 = 25⟧.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[7|10] * 10 = ?⟧',a:'7',ex:'⟦[1|10]⟧ של 10 הוא 1, לכן ⟦[7|10]⟧ של 10 הוא 7.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[4|5] * 20 = ?⟧',a:'16',ex:'⟦20 : 5 = 4⟧, ⟦4 * 4 = 16⟧.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[4|9] * 9 = ?⟧',a:'4',ex:'⟦9 : 9 = 1⟧, ⟦1 * 4 = 4⟧.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[2|3] * 24 = ?⟧',a:'16',ex:'⟦24 : 3 = 8⟧, ⟦8 * 2 = 16⟧.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[7|8] * 4 = ?⟧',a:'7/2',show:'⟦[28|8] = 3[1|2]⟧',ex:'⟦[7|8] * 4 = [7 * 4|8] = [28|8] = 3[4|8] = 3[1|2]⟧.'},
+{t:'part',s:'calc',src:F(72,'9'),q:'פתרי: ⟦[5|9] * 5 = ?⟧',a:'25/9',show:'⟦[25|9] = 2[7|9]⟧',ex:'⟦[5|9] * 5 = [25|9] = 2[7|9]⟧.'},
+{t:'part',s:'comp',src:F(73,'10'),q:'<b>בלי לחשב,</b> בחרי את הסימן: ⟦[3|4] * 20 + [1|2] * 20 ☐ 20⟧',o:CMP,k:1,keep:1,ex:'⟦[3|4] + [1|2]⟧ זה יותר משלם, לכן התוצאה יותר מ-20: ⟦15 + 10 = 25 > 20⟧.'},
+{t:'part',s:'comp',src:F(73,'10'),q:'<b>בלי לחשב,</b> בחרי את הסימן: ⟦[2|5] * 30 + [5|10] * 30 ☐ 30⟧',o:CMP,k:0,keep:1,ex:'⟦[2|5] + [5|10] = [4|10] + [5|10] = [9|10]⟧ – פחות משלם: ⟦12 + 15 = 27 < 30⟧.'},
+{t:'part',s:'comp',src:F(73,'11'),c:'בזר 1 יש 60 פרחים, ⟦[1|6]⟧ מהם נוריות. בזר 2 יש 50 פרחים, ⟦[1|5]⟧ מהם נוריות.',q:'נעמה אמרה: "⟦[1|5]⟧ גדול מ-⟦[1|6]⟧, לכן בזר 2 יש יותר נוריות". האם היא צודקת?',o:['לא – בשני הזרים יש 10 נוריות','כן – בזר 2 יש יותר נוריות','לא – בזר 1 יש יותר נוריות'],ex:'⟦[1|6] * 60 = 10⟧ ו-⟦[1|5] * 50 = 10⟧. השבר גדול יותר, אבל הכמות שממנה לוקחים קטנה יותר – צריך לחשב!'},
+{t:'part',s:'word',src:F(73,'11ב'),c:'בזר 1 יש 60 פרחים: 10 נוריות והיתר כלניות.',q:'⟦[3|5]⟧ מהכלניות בזר 1 אדומות. כמה כלניות אדומות?',a:'30',ex:'כלניות: ⟦60 - 10 = 50⟧. ⟦[3|5] * 50 = 30⟧.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה דקות הן ⟦[1|4]⟧ שעה?',a:'15',ex:'⟦60 : 4 = 15⟧ דקות.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה דקות הן ⟦[5|6]⟧ שעה?',a:'50',ex:'⟦60 : 6 = 10⟧, ⟦5 * 10 = 50⟧ דקות.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה דקות הן ⟦[2|3]⟧ שעה?',a:'40',ex:'⟦60 : 3 = 20⟧, ⟦2 * 20 = 40⟧ דקות.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה שעות הן ⟦[3|4]⟧ יממה?',a:'18',ex:'ביממה 24 שעות. ⟦24 : 4 = 6⟧, ⟦3 * 6 = 18⟧ שעות.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה שעות הן ⟦[1|3]⟧ יממה?',a:'8',ex:'⟦24 : 3 = 8⟧ שעות.'},
+{t:'part',s:'time',src:F(74,'1'),q:'כמה שעות הן ⟦[5|8]⟧ יממה?',a:'15',ex:'⟦24 : 8 = 3⟧, ⟦5 * 3 = 15⟧ שעות.'},
+{t:'part',s:'comp',src:F(74,'2'),q:'<b>בלי לחשב,</b> איזה ביטוי ערכו הגדול ביותר?',o:['⟦[1|7]⟧ של 90','⟦[1|7]⟧ של 70','⟦[1|8]⟧ של 70','⟦[1|8]⟧ של 50'],ex:'שביעית גדולה משמינית, ו-90 הכי גדול. ⟦[1|7]⟧ של 90 ≈ 12.9.'},
+{t:'part',s:'comp',src:F(74,'2'),q:'<b>בלי לחשב,</b> איזה ביטוי ערכו הקטן ביותר?',o:['⟦[1|8]⟧ של 50','⟦[1|8]⟧ של 70','⟦[1|7]⟧ של 70','⟦[1|7]⟧ של 90'],ex:'שמינית קטנה משביעית, ו-50 הכי קטן: ⟦[1|8]⟧ של 50 = ⟦6[1|4]⟧.'},
+{t:'part',s:'word',src:F(75,'3'),c:'אורך מסלול הטיול 36 ק״מ. ביום הראשון צעדו ⟦[1|3]⟧ מהמסלול, וביום השני ⟦[1|4]⟧ מהמסלול.',q:'האם ביומיים האלה צעדו יותר ממחצית המסלול?',o:['כן, יותר ממחצית','לא, פחות ממחצית','בדיוק מחצית'],ex:'⟦[1|3] * 36 = 12⟧, ⟦[1|4] * 36 = 9⟧. ⟦12 + 9 = 21⟧, ומחצית היא 18. ⟦21 > 18⟧.'},
+{t:'part',s:'word',src:F(75,'3ב'),c:'אורך מסלול הטיול 36 ק״מ. ביום הראשון צעדו ⟦[1|3]⟧ מהמסלול, וביום השני ⟦[1|4]⟧ מהמסלול.',q:'כמה ק״מ נשארו לצעוד ביום השלישי?',a:'15',ex:'⟦12 + 9 = 21⟧, ⟦36 - 21 = 15⟧ ק״מ.'},
+{t:'part',s:'word',src:F(75,'4'),c:'במרכול 200 חלות. מחצית נמכרו בבוקר. בצהריים נמכרו ⟦[3|5]⟧ מהחלות שנותרו. החלות שנשארו בסוף היום נתרמו.',q:'כמה חלות נתרמו?',a:'40',ex:'בבוקר: 100 נמכרו, נשארו 100. בצהריים: ⟦[3|5] * 100 = 60⟧. נשארו ⟦100 - 60 = 40⟧.'},
+{t:'part',s:'word',src:WS2+', שאלה 7',q:'3 ק״ג קמח חולקו באופן שווה ל-5 קבוצות. כמה ק״ג קיבלה כל קבוצה?',a:'3/5',ex:'⟦3 : 5 = [3|5]⟧ ק״ג (= ⟦0.6⟧ ק״ג).'},
+
+/* ---------- add (extra) ---------- */
+{t:'add',s:'same',src:X,q:'פתרי: ⟦[2|7] + [3|7] = ?⟧',a:'5/7',ex:'מכנה שווה – מחברים מונים: ⟦[2 + 3|7] = [5|7]⟧.'},
+{t:'add',s:'same',src:X,q:'פתרי: ⟦[7|9] - [4|9] = ?⟧',a:'3/9',show:'⟦[3|9] = [1|3]⟧',ex:'⟦[7 - 4|9] = [3|9] = [1|3]⟧.'},
+{t:'add',s:'same',src:X,q:'פתרי: ⟦[3|8] + [5|8] = ?⟧',a:'1',ex:'⟦[8|8] = 1⟧.'},
+{t:'add',s:'same',src:X,q:'מה הטעות? ⟦[2|5] + [1|5] = [3|10]⟧',o:['לא מחברים מכנים – התשובה ⟦[3|5]⟧','צריך לכפול את המונים','התשובה נכונה','צריך לחסר'],ex:'כשהמכנה שווה, המכנה נשאר (חמישיות + חמישיות = חמישיות): ⟦[2|5] + [1|5] = [3|5]⟧.'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[1|2] + [1|4] = ?⟧',a:'3/4',ex:'⟦[1|2] = [2|4]⟧, לכן ⟦[2|4] + [1|4] = [3|4]⟧.'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[2|3] - [1|6] = ?⟧',a:'1/2',show:'⟦[3|6] = [1|2]⟧',ex:'⟦[2|3] = [4|6]⟧. ⟦[4|6] - [1|6] = [3|6] = [1|2]⟧.'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[1|2] + [1|3] = ?⟧',o:['⟦[5|6]⟧','⟦[2|5]⟧','⟦[2|6]⟧','⟦[1|6]⟧'],ex:'מכנה משותף 6: ⟦[3|6] + [2|6] = [5|6]⟧. ⟦[2|5]⟧ זו טעות נפוצה – אסור לחבר מכנים!'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[3|4] + [2|3] = ?⟧',a:'17/12',show:'⟦[17|12] = 1[5|12]⟧',ex:'מכנה משותף 12: ⟦[9|12] + [8|12] = [17|12] = 1[5|12]⟧.'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[5|6] - [3|4] = ?⟧',a:'1/12',ex:'מכנה משותף 12: ⟦[10|12] - [9|12] = [1|12]⟧.'},
+{t:'add',s:'diff',src:X,q:'פתרי: ⟦[3|10] + [2|5] = ?⟧',a:'7/10',ex:'⟦[2|5] = [4|10]⟧. ⟦[3|10] + [4|10] = [7|10]⟧.'},
+{t:'add',s:'mix',src:X,q:'פתרי: ⟦2[1|3] + 1[1|2] = ?⟧',a:'3 5/6',ex:'שלמים: ⟦2 + 1 = 3⟧. שברים: ⟦[2|6] + [3|6] = [5|6]⟧. ביחד: ⟦3[5|6]⟧.'},
+{t:'add',s:'mix',src:X,q:'פתרי: ⟦4 - 1[2|5] = ?⟧',a:'2 3/5',ex:'⟦4 = 3[5|5]⟧. ⟦3[5|5] - 1[2|5] = 2[3|5]⟧.'},
+{t:'add',s:'mix',src:X,q:'פתרי: ⟦3[1|4] - 1[3|4] = ?⟧',a:'1 1/2',show:'⟦1[2|4] = 1[1|2]⟧',ex:'⟦3[1|4] = 2[5|4]⟧ (פורטים שלם). ⟦2[5|4] - 1[3|4] = 1[2|4] = 1[1|2]⟧.'},
+{t:'add',s:'mix',src:X,q:'פתרי: ⟦1[3|4] + [1|2] = ?⟧',a:'2 1/4',ex:'⟦[3|4] + [2|4] = [5|4] = 1[1|4]⟧, ועוד 1: ⟦2[1|4]⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦2.5 + 1.75 = ?⟧',a:'4.25',ex:'מסדרים נקודה מתחת לנקודה: ⟦2.50 + 1.75 = 4.25⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦6 - 2.35 = ?⟧',a:'3.65',ex:'⟦6.00 - 2.35 = 3.65⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦0.8 + 0.25 = ?⟧',a:'1.05',ex:'⟦0.80 + 0.25 = 1.05⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦3.4 - 1.07 = ?⟧',a:'2.33',ex:'⟦3.40 - 1.07 = 2.33⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦0.7 + 0.08 = ?⟧',o:['⟦0.78⟧','⟦0.15⟧','⟦1.5⟧','⟦0.708⟧'],ex:'עשיריות עם עשיריות, מאיות עם מאיות: ⟦0.70 + 0.08 = 0.78⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦[1|2] + 0.3 = ?⟧',a:'0.8',ex:'⟦[1|2] = 0.5⟧. ⟦0.5 + 0.3 = 0.8⟧.'},
+{t:'add',s:'dec',src:X,q:'פתרי: ⟦[3|4] - 0.5 = ?⟧',a:'0.25',ex:'⟦[3|4] = 0.75⟧. ⟦0.75 - 0.5 = 0.25⟧.'},
+{t:'add',s:'word',src:X,q:'דנה אכלה ⟦[1|3]⟧ פיצה ואחיה אכל ⟦[1|4]⟧ פיצה. איזה חלק מהפיצה אכלו ביחד?',a:'7/12',ex:'⟦[4|12] + [3|12] = [7|12]⟧.'},
+{t:'add',s:'word',src:X,q:'דנה אכלה ⟦[1|3]⟧ פיצה ואחיה אכל ⟦[1|4]⟧ פיצה. איזה חלק מהפיצה נשאר?',a:'5/12',ex:'אכלו ⟦[7|12]⟧. נשאר ⟦1 - [7|12] = [5|12]⟧.'},
+{t:'add',s:'word',src:X,q:'לסבתא היה סרט באורך ⟦3.5⟧ מ׳. היא גזרה ממנו ⟦1.25⟧ מ׳. כמה מטרים נשארו?',a:'2.25',ex:'⟦3.50 - 1.25 = 2.25⟧ מ׳.'},
+{t:'add',s:'word',src:X,q:'בעוגה יש ⟦2[1|2]⟧ ק״ג קמח ועוד ⟦[3|4]⟧ ק״ג סוכר. כמה ק״ג ביחד?',a:'3 1/4',show:'⟦3[1|4]⟧ ק״ג (= ⟦3.25⟧)',ex:'⟦2[2|4] + [3|4] = 2[5|4] = 3[1|4]⟧ ק״ג.'},
+{t:'add',s:'word',src:X,q:'נילי קנתה מחברת ב-⟦7.90⟧ ש״ח ועט ב-⟦4.50⟧ ש״ח. כמה עודף תקבל מ-20 ש״ח?',a:'7.6',show:'⟦7.60⟧ ש״ח',ex:'⟦7.90 + 4.50 = 12.40⟧. ⟦20 - 12.40 = 7.60⟧ ש״ח.'},
+
+/* ---------- area ---------- */
+{t:'area',s:'comp',src:BOARD+', שאלה 1',f:svg(360,150,pg([[20,25],[220,25],[220,125],[20,125]])+pg([[220,25],[340,75],[220,125]])+ln(220,75,340,75,'sl d')+tx(120,140,'8')+tx(8,75,'4')+tx(282,64,'?','lb'),330),c:'לפנייך צורה מורכבת ממשולש ומלבן. שטח כל הצורה 54 סמ״ר. צלעות המלבן 8 ס״מ ו-4 ס״מ.',q:'מה השטח של המשולש (בסמ״ר)?',a:'22',ex:'שטח המלבן: ⟦8 * 4 = 32⟧. שטח המשולש: ⟦54 - 32 = 22⟧ סמ״ר.'},
+{t:'area',s:'comp',src:BOARD+', שאלה 1',f:svg(360,150,pg([[20,25],[220,25],[220,125],[20,125]])+pg([[220,25],[340,75],[220,125]])+ln(220,75,340,75,'sl d')+tx(120,140,'8')+tx(8,75,'4')+tx(282,64,'?','lb'),330),c:'צורה מורכבת ממלבן ומשולש. שטח כל הצורה 54 סמ״ר. צלעות המלבן 8 ס״מ ו-4 ס״מ. הבסיס של המשולש הוא הצלע של 4 ס״מ.',q:'חשבי את גובה המשולש (בס״מ).',a:'11',ex:'שטח המשולש ⟦54 - 32 = 22⟧. שטח משולש = ⟦(בסיס * גובה) : 2⟧, לכן ⟦4 * גובה = 44⟧, וגובה = ⟦44 : 4 = 11⟧ ס״מ.'},
+{t:'area',s:'tri',src:BOARD+', שאלה 2',f:svg(350,110,'<polygon points="170,20 320,20 320,80" class="sh"/>'+pg([[20,20],[320,20],[320,80],[20,80]])+ln(170,20,320,80)+tx(170,100,'10')+tx(8,50,'2')+tx(245,10,'5'),330),c:'לפנייך מלבן שצלעותיו 10 ס״מ ו-2 ס״מ. מנקודה על הצלע העליונה, 5 ס״מ מהפינה הימנית, מותח קו לפינה הימנית התחתונה.',q:'מה שטח המשולש הצבוע (בסמ״ר)?',a:'5',ex:'זה משולש ישר-זווית: בסיס 5 וגובה 2 (גובה המלבן). ⟦5 * 2 : 2 = 5⟧ סמ״ר.'},
+{t:'area',s:'para',src:BOARD+', שאלה 3א',f:svg(340,140,pg([[20,115],[230,115],[309,25],[99,25]])+ln(250,25,250,115,'sl d')+ra(250,115,1,-1)+tx(125,132,'7')+tx(262,72,'3')+tx(285,85,'4'),300),c:'לפנייך מקבילית: הבסיס 7 ס״מ, הגובה 3 ס״מ, והצלע הנוספת 4 ס״מ.',q:'מהו שטח המקבילית (בסמ״ר)?',a:'21',ex:'שטח מקבילית = בסיס × גובה: ⟦7 * 3 = 21⟧ סמ״ר. (הצלע 4 לא משתתפת בחישוב השטח!)'},
+{t:'area',s:'para',src:BOARD+', שאלה 3ב',f:svg(340,140,pg([[20,115],[230,115],[309,25],[99,25]])+ln(250,25,250,115,'sl d')+ra(250,115,1,-1)+tx(125,132,'7')+tx(262,72,'3')+tx(285,85,'4'),300),c:'לפנייך מקבילית: הבסיס 7 ס״מ, הגובה 3 ס״מ, והצלע הנוספת 4 ס״מ.',q:'מהו היקף המקבילית (בס״מ)?',a:'22',ex:'היקף = סכום כל הצלעות: ⟦7 + 4 + 7 + 4 = 22⟧ ס״מ. (הגובה 3 לא משתתף בהיקף!)'},
+{t:'area',s:'rect',src:X,f:svg(300,130,pg([[20,20],[245,20],[245,110],[20,110]])+tx(132,123,'9')+tx(8,65,'4'),260),q:'מה שטח המלבן (בסמ״ר)? (המידות בס״מ)',a:'36',ex:'⟦9 * 4 = 36⟧ סמ״ר.'},
+{t:'area',s:'rect',src:X,f:svg(300,130,pg([[20,20],[245,20],[245,110],[20,110]])+tx(132,123,'9')+tx(8,65,'4'),260),q:'מה היקף המלבן (בס״מ)? (המידות בס״מ)',a:'26',ex:'⟦9 + 4 + 9 + 4 = 26⟧, או ⟦2 * (9 + 4) = 26⟧ ס״מ.'},
+{t:'area',s:'rect',src:X,q:'אורך צלע ריבוע הוא 6 ס״מ. מה שטחו (בסמ״ר)?',a:'36',ex:'⟦6 * 6 = 36⟧ סמ״ר.'},
+{t:'area',s:'rect',src:X,q:'היקף ריבוע הוא 28 ס״מ. מה שטחו (בסמ״ר)?',a:'49',ex:'לריבוע 4 צלעות שוות: ⟦28 : 4 = 7⟧. שטח: ⟦7 * 7 = 49⟧ סמ״ר.'},
+{t:'area',s:'rect',src:X,q:'שטח מלבן 48 סמ״ר, ואורך צלע אחת שלו 6 ס״מ. מה היקפו (בס״מ)?',a:'28',ex:'הצלע השנייה: ⟦48 : 6 = 8⟧. היקף: ⟦2 * (6 + 8) = 28⟧ ס״מ.'},
+{t:'area',s:'rect',src:X,q:'למלבן אחד צלעות 6 ו-4, ולמלבן אחר צלעות 8 ו-3 (בס״מ). מה נכון?',o:['השטחים שונים וההיקפים שווים','השטחים שווים וההיקפים שונים','גם השטחים וגם ההיקפים שווים','גם השטחים וגם ההיקפים שונים'],ex:'שטחים: ⟦6 * 4 = 24⟧, ⟦8 * 3 = 24⟧ – שווים! היקפים: ⟦2 * 10 = 20⟧, ⟦2 * 11 = 22⟧ – שונים.'},
+{t:'area',s:'tri',src:X,f:svg(300,140,pg([[20,115],[270,115],[90,20]])+ln(90,20,90,115,'sl d')+ra(90,115,1,-1)+tx(145,130,'10')+tx(80,70,'6'),270),q:'מה שטח המשולש (בסמ״ר)? (המידות בס״מ)',a:'30',ex:'⟦(10 * 6) : 2 = 30⟧ סמ״ר.'},
+{t:'area',s:'tri',src:X,f:svg(260,150,pg([[30,125],[230,125],[30,25]])+ra(30,125,1,-1)+tx(130,140,'8')+tx(16,75,'5'),230),q:'מה שטח המשולש ישר הזווית (בסמ״ר)? (המידות בס״מ)',a:'20',ex:'הניצבים הם בסיס וגובה: ⟦(8 * 5) : 2 = 20⟧ סמ״ר.'},
+{t:'area',s:'tri',src:X,f:svg(320,150,pg([[110,120],[230,120],[40,30]])+ln(40,30,40,120,'sl d')+ln(40,120,110,120,'sl d')+ra(40,120,1,-1)+tx(170,136,'6')+tx(28,75,'4'),290),q:'מה שטח המשולש (בסמ״ר)? הבסיס 6 ס״מ, והגובה (המקווקו, מחוץ למשולש) 4 ס״מ.',a:'12',ex:'גם כשהגובה מחוץ למשולש: ⟦(6 * 4) : 2 = 12⟧ סמ״ר.'},
+{t:'area',s:'tri',src:X,q:'שטח משולש 24 סמ״ר, והבסיס שלו 8 ס״מ. מה הגובה לבסיס (בס״מ)?',a:'6',ex:'⟦בסיס * גובה = 48⟧ (פי 2 מהשטח). ⟦48 : 8 = 6⟧ ס״מ.'},
+{t:'area',s:'tri',src:X,q:'אורכי צלעות משולש: 5 ס״מ, 6 ס״מ ו-7 ס״מ. מה היקפו?',a:'18',ex:'⟦5 + 6 + 7 = 18⟧ ס״מ.'},
+{t:'area',s:'tri',src:X,f:svg(340,130,pg([[20,110],[140,110],[80,20]],'sl sh')+pg([[180,110],[300,110],[290,20]],'sl sh')+tx(80,124,'a')+tx(240,124,'a'),300),q:'לשני המשולשים אותו בסיס ואותו גובה. מה נכון לגבי השטחים?',o:['השטחים שווים','השטח של הימני גדול יותר','השטח של השמאלי גדול יותר','אי אפשר לדעת'],ex:'שטח משולש תלוי רק בבסיס ובגובה: ⟦(בסיס * גובה) : 2⟧ – לכן השטחים שווים.'},
+{t:'area',s:'para',src:X,f:svg(340,130,pg([[20,110],[245,110],[300,25],[75,25]])+ln(110,25,110,110,'sl d')+ra(110,110,1,-1)+tx(132,124,'9')+tx(122,68,'5')+tx(285,72,'6'),300),q:'מה שטח המקבילית (בסמ״ר)? (המידות בס״מ)',a:'45',ex:'בסיס × גובה: ⟦9 * 5 = 45⟧ סמ״ר.'},
+{t:'area',s:'para',src:X,f:svg(340,130,pg([[20,110],[245,110],[300,25],[75,25]])+ln(110,25,110,110,'sl d')+ra(110,110,1,-1)+tx(132,124,'9')+tx(122,68,'5')+tx(285,72,'6'),300),q:'מה היקף המקבילית (בס״מ)? (המידות בס״מ)',a:'30',ex:'⟦9 + 6 + 9 + 6 = 30⟧ ס״מ. הגובה (5) לא שייך להיקף.'},
+{t:'area',s:'para',src:X,q:'שטח מקבילית 40 סמ״ר, והבסיס שלה 8 ס״מ. מה הגובה (בס״מ)?',a:'5',ex:'⟦8 * גובה = 40⟧, לכן גובה = ⟦40 : 8 = 5⟧ ס״מ.'},
+{t:'area',s:'para',src:X,q:'נעמה חישבה שטח של מקבילית שצלעותיה 9 ו-6 כך: ⟦9 * 6 = 54⟧. מה הטעות?',o:['צריך לכפול בסיס בגובה, לא בצלע המשופעת','צריך לחלק ב-2','צריך לחבר את הצלעות','אין טעות'],ex:'שטח מקבילית = בסיס × <b>גובה</b>. הגובה קצר מהצלע המשופעת, לכן ⟦9 * 6⟧ גדול מדי.'},
+{t:'area',s:'comp',src:X,f:svg(290,235,pg([[20,20],[116,20],[116,140],[260,140],[260,212],[20,212]])+ln(116,140,20,140,'sl d')+tx(140,226,'10')+tx(8,116,'8')+tx(68,10,'4')+tx(272,176,'3'),250),q:'מה שטח הצורה (בסמ״ר)? המידות בס״מ: רוחב כולל 10, גובה כולל 8, החלק העליון ברוחב 4, והחלק התחתון בגובה 3.',a:'50',ex:'מפרקים לשני מלבנים (הקו המקווקו): תחתון ⟦10 * 3 = 30⟧, עליון ⟦4 * (8 - 3) = 4 * 5 = 20⟧. ביחד ⟦30 + 20 = 50⟧ סמ״ר.'},
+{t:'area',s:'comp',src:X,f:svg(290,235,pg([[20,20],[116,20],[116,140],[260,140],[260,212],[20,212]])+tx(140,226,'10')+tx(8,116,'8')+tx(68,10,'4')+tx(272,176,'3'),250),q:'מה היקף הצורה (בס״מ)? המידות בס״מ: רוחב כולל 10, גובה כולל 8, החלק העליון ברוחב 4, והחלק התחתון בגובה 3.',a:'36',ex:'הצלעות החסרות: ⟦10 - 4 = 6⟧ (אופקית) ו-⟦8 - 3 = 5⟧ (אנכית). היקף: ⟦10 + 8 + 4 + 5 + 6 + 3 = 36⟧ ס״מ – כמו היקף מלבן 10 על 8!'},
+{t:'area',s:'comp',src:X,f:svg(260,190,pg([[30,80],[130,20],[230,80],[230,170],[30,170]])+ln(30,80,230,80,'sl d')+ln(130,20,130,80,'sl d')+tx(130,184,'6')+tx(16,125,'4')+tx(142,52,'3'),230),q:'צורת "בית": מלבן שצלעותיו 6 ס״מ ו-4 ס״מ, ועליו משולש שבסיסו 6 ס״מ וגובהו 3 ס״מ. מה שטח הבית (בסמ״ר)?',a:'33',ex:'מלבן: ⟦6 * 4 = 24⟧. משולש: ⟦(6 * 3) : 2 = 9⟧. ביחד: ⟦24 + 9 = 33⟧ סמ״ר.'},
+{t:'area',s:'comp',src:X,f:svg(320,130,pg([[20,20],[290,20],[290,110],[20,110]])+'<polygon points="20,110 290,110 150,20" class="sh"/>'+pg([[20,110],[290,110],[150,20]])+tx(155,124,'12')+tx(8,65,'5'),290),q:'במלבן שצלעותיו 12 ס״מ ו-5 ס״מ צויר משולש צבוע (הבסיס – כל הצלע התחתונה, והקודקוד על הצלע העליונה). מה שטח החלק <b>הלבן</b> (בסמ״ר)?',a:'30',ex:'מלבן: ⟦12 * 5 = 60⟧. משולש: ⟦(12 * 5) : 2 = 30⟧. לבן: ⟦60 - 30 = 30⟧ – בדיוק חצי!'},
+
+/* ---------- poly ---------- */
+{t:'poly',s:'poly',src:G(8,'ד'),q:'מהו פאון?',o:['גוף שכל הפאות שלו הן מצולעים','גוף שיש לו קודקוד אחד','כל גוף שיש לו בסיס','גוף שיש לו מעטפת עגולה'],ex:'פאון = גוף הבנוי ממצולעים בלבד. המצולעים נקראים פאות.'},
+{t:'poly',s:'poly',src:G(8,'ד'),f:solid(['cyl']),q:'האם הגוף שבציור הוא פאון?',o:['פאון','לא פאון'],k:1,keep:1,ex:'גליל – יש לו משטחים עגולים ומעטפת מעוקלת, לכן הוא אינו פאון.'},
+{t:'poly',s:'poly',src:G(8,'ד'),f:solid(['cone']),q:'האם הגוף שבציור הוא פאון?',o:['פאון','לא פאון'],k:1,keep:1,ex:'חרוט – הבסיס עיגול והמעטפת מעוקלת, לכן אינו פאון.'},
+{t:'poly',s:'poly',src:G(8,'ד'),f:solid(['prism',6]),q:'האם הגוף שבציור הוא פאון?',o:['פאון','לא פאון'],k:0,keep:1,ex:'מנסרה משושה – כל הפאות מצולעים (2 משושים ו-6 מלבנים), לכן זה פאון.'},
+{t:'poly',s:'poly',src:G(8,'ד'),f:solid(['pyr',4]),q:'האם הגוף שבציור הוא פאון?',o:['פאון','לא פאון'],keep:1,ex:'פירמידה מרובעת – ריבוע ו-4 משולשים: כולם מצולעים.'},
+{t:'poly',s:'poly',src:X,f:solid(['sphere']),q:'האם הגוף שבציור (כדור) הוא פאון?',o:['פאון','לא פאון'],k:1,keep:1,ex:'לכדור אין פאות שטוחות בכלל – רק משטח מעוקל.'},
+{t:'poly',s:'poly',src:G(11,'5'),f:solids([['cyl'],['prism',5],['pyr',6],['cone']]),q:'אילו מהגופים בנויים ממצולעים בלבד (פאונים)?',o:['2 ו-3','1 ו-4','1, 2 ו-3','רק 3'],ex:'2 – מנסרה מחומשת, 3 – פירמידה משושה: פאונים. 1 (גליל) ו-4 (חרוט) – יש להם משטח מעוקל.'},
+{t:'poly',s:'poly',src:G(14,'משימות נוספות 1'),q:'איזה מהחפצים הוא בצורת פאון?',o:['קופסת נעליים','פחית שתייה','גביע גלידה','כדור כדורגל אמיתי'],ex:'קופסת נעליים היא תיבה – 6 מלבנים. פחית = גליל, גביע = חרוט, כדור – מעוקל.'},
+{t:'poly',s:'poly',src:G(23,'7'),f:solids([['prism',3],['pyr',3],['cone'],['pyr',4]]),q:'איזה מהגופים הוא פאון אבל <b>אינו</b> פירמידה?',o:['1','2','3','4'],keep:1,ex:'1 – מנסרה משולשת: פאון עם שני בסיסים משולשים, אבל אין לה קודקוד ראש, לכן היא לא פירמידה.'},
+{t:'poly',s:'parts',src:G(12,'6'),q:'שתי פאות צמודות בפאון נפגשות ב...',o:['צלע','קודקוד','בסיס','מעטפת'],ex:'לשתי פאות צמודות יש צלע משותפת – צלע הפאון.'},
+{t:'poly',s:'parts',src:G(12,'6'),q:'הנקודה שבה נפגשות כמה צלעות בפאון נקראת:',o:['קודקוד','פאה','צלע','בסיס'],ex:'קודקוד הפאון – נקודה שבה נפגשות צלעות.'},
+{t:'poly',s:'parts',src:G(16,'1ב'),q:'בפירמידה, הפאות הצדדיות הן תמיד:',o:['משולשים','מלבנים','ריבועים','באותה צורה של הבסיס'],ex:'הפאות הצדדיות של פירמידה הן משולשים, והן נפגשות בקודקוד הראש.'},
+{t:'poly',s:'parts',src:G(16,'1ב'),q:'כל הפאות הצדדיות של פירמידה ביחד נקראות:',o:['מעטפת הפירמידה','בסיס הפירמידה','קודקוד הראש','פריסה'],ex:'הפאות הצדדיות יחד מרכיבות את מעטפת הפירמידה.'},
+{t:'poly',s:'parts',src:G(16,'1ב'),q:'הבסיס של פירמידה יכול להיות:',o:['כל מצולע','רק ריבוע','רק משולש','עיגול'],ex:'לפירמידה יש בסיס בצורת מצולע כלשהו (משולש, ריבוע, מחומש, משושה...). אם הבסיס עיגול – זה חרוט, לא פירמידה.'},
+{t:'poly',s:'parts',src:G(17,'1ג'),f:pyrParts(),q:'מה מסמנת האות א בפירמידה שבציור?',o:['קודקוד הראש','פאה צדדית','בסיס הפירמידה','צלע הבסיס'],ex:'א – הנקודה שבה נפגשות כל הפאות הצדדיות: קודקוד הראש.'},
+{t:'poly',s:'parts',src:G(17,'1ג'),f:pyrParts(),q:'מה מסמנת האות ג בפירמידה שבציור?',o:['בסיס הפירמידה','פאה צדדית','קודקוד הראש','מעטפת'],ex:'ג – המשושה שעליו "עומדת" הפירמידה: הבסיס.'},
+{t:'poly',s:'count',src:G(17,'1ג'),f:pyrParts(),q:'כמה פאות צדדיות יש לפירמידה שבציור?',a:'6',ex:'הבסיס משושה (6 צלעות), ולכן יש 6 פאות צדדיות.'},
+{t:'poly',s:'parts',src:G(18,'2'),f:solids([['prism',3],['cone'],['pyr',5],['frust',6]]),q:'איזה מהגופים הוא פירמידה?',o:['3','1','2','4'],ex:'3 – פירמידה מחומשת: בסיס מצולע ופאות משולשות שנפגשות בקודקוד אחד. 1 מנסרה, 2 חרוט (בסיס עיגול), 4 פירמידה "קטומה" – אין קודקוד ראש.'},
+{t:'poly',s:'parts',src:G(19,'4ב'),q:'פירמידה שהבסיס שלה מחומש נקראת:',o:['פירמידה מחומשת','פירמידה משולשת','פירמידה מרובעת','מנסרה מחומשת'],ex:'שם הפירמידה נקבע לפי צורת הבסיס.'},
+{t:'poly',s:'parts',src:G(19,'4ב'),f:solid(['pyr',4]),q:'מה שם הפירמידה שבציור?',o:['פירמידה מרובעת','פירמידה משולשת','פירמידה מחומשת','פירמידה משושה'],ex:'הבסיס מרובע (4 צלעות) – פירמידה מרובעת.'},
+{t:'poly',s:'count',src:G(20,'4ד'),q:'לפירמידה שבסיסה מתומן (8 צלעות), כמה פאות יש בסך הכול?',a:'9',ex:'8 פאות צדדיות (כמספר צלעות הבסיס) + הבסיס = 9.'},
+{t:'poly',s:'count',src:G(20,'4ה'),q:'אלון בנה פירמידה מרובעת. כמה פאות יש במעטפת שלה?',a:'4',ex:'מספר פאות המעטפת = מספר צלעות הבסיס = 4.'},
+{t:'poly',s:'count',src:G(20,'4ה'),q:'אלון בנה פירמידה מרובעת. כמה פאות יש לה בסך הכול?',a:'5',ex:'⟦4 + 1 = 5⟧ (4 פאות צדדיות ובסיס).'},
+{t:'poly',s:'count',src:G(20,'4ו'),q:'עומר בנה פירמידה ובה 11 פאות. כמה צלעות יש לבסיס שלה?',a:'10',ex:'⟦11 - 1 = 10⟧ פאות צדדיות, ולכן לבסיס 10 צלעות.'},
+{t:'poly',s:'count',src:G(20,'4ד'),q:'מהו המספר הקטן ביותר של פאות שיכולות להיות לפירמידה?',a:'4',ex:'לבסיס יש לפחות 3 צלעות (משולש), אז 3 פאות צדדיות + בסיס = 4 – פירמידה משולשת.'},
+{t:'poly',s:'count',src:G(21,'5ד'),q:'הדס רוצה לבנות פירמידה מחומשת מקשיות (צלעות) וכדורי פלסטלינה (קודקודים). בכמה קשיות עליה להשתמש?',a:'10',ex:'5 צלעות בבסיס + 5 צלעות מהבסיס לקודקוד הראש = 10.'},
+{t:'poly',s:'count',src:G(21,'5ד'),q:'בכמה כדורי פלסטלינה (קודקודים) תשתמש הדס לפירמידה מחומשת?',a:'6',ex:'5 קודקודי בסיס + קודקוד הראש = 6.'},
+{t:'poly',s:'count',src:G(22,'5ה'),q:'לנעמה 12 קשיות. האם היא יכולה לבנות פירמידה מכל הקשיות? אם כן – איזו?',o:['כן, פירמידה משושה','כן, פירמידה מרובעת','כן, פירמידה בעלת 12 צלעות בסיס','לא, אי אפשר'],ex:'בפירמידה מספר הצלעות הוא פי 2 ממספר צלעות הבסיס. ⟦12 : 2 = 6⟧ – בסיס משושה.'},
+{t:'poly',s:'count',src:G(22,'5ו'),q:'לעומר 17 קשיות. האם הוא יכול לבנות פירמידה מכל הקשיות?',o:['לא, כי בפירמידה מספר הצלעות תמיד זוגי','כן, פירמידה בעלת 17 צלעות','כן, פירמידה מתומנת','כן, פירמידה בעלת 16 צלעות בסיס'],ex:'מספר הצלעות בפירמידה = פי 2 מצלעות הבסיס – תמיד זוגי. 17 אי-זוגי.'},
+{t:'poly',s:'count',src:G(27,'משימות נוספות 1'),f:solid(['pyr',6]),q:'כמה קודקודים יש לפירמידה המשושה?',a:'7',ex:'6 קודקודים בבסיס + קודקוד הראש = 7.'},
+{t:'poly',s:'count',src:G(27,'משימות נוספות 1'),f:solid(['pyr',6]),q:'כמה צלעות יש לפירמידה המשושה?',a:'12',ex:'6 צלעות בבסיס + 6 צלעות צדדיות = 12.'},
+{t:'poly',s:'count',src:G(27,'משימות נוספות 1'),f:solid(['pyr',6]),q:'כמה פאות יש לפירמידה המשושה?',a:'7',ex:'6 פאות צדדיות + בסיס = 7.'},
+{t:'poly',s:'count',src:G(29,'4א'),q:'לעומר פירמידה עם 6 קודקודים. מה שמה?',o:['פירמידה מחומשת','פירמידה משושה','פירמידה מרובעת','אין פירמידה כזאת'],ex:'⟦6 - 1 = 5⟧ קודקודים בבסיס – מחומש.'},
+{t:'poly',s:'count',src:G(29,'4ג'),q:'לפירמידה 12 צלעות. מה שמה?',o:['פירמידה משושה','פירמידה בעלת 12 צלעות בסיס','פירמידה מחומשת','אין פירמידה כזאת'],ex:'⟦12 : 2 = 6⟧ צלעות בסיס – משושה.'},
+{t:'poly',s:'count',src:G(29,'4ד'),q:'האם יש פירמידה עם 9 צלעות?',o:['לא – מספר הצלעות בפירמידה תמיד זוגי','כן, פירמידה משולשת','כן, פירמידה בעלת 9 צלעות בסיס','כן, פירמידה מחומשת'],ex:'צלעות = פי 2 מצלעות הבסיס, לכן תמיד זוגי.'},
+{t:'poly',s:'count',src:G(13,'7'),q:'"יש לי 7 קודקודים, ופאה אחת שלי היא בצורת משושה". מי אני?',o:['פירמידה משושה','מנסרה משושה','פירמידה מחומשת','קובייה'],ex:'פירמידה משושה: 6 קודקודים בבסיס + קודקוד ראש = 7.'},
+{t:'poly',s:'count',src:G(13,'7'),q:'"כל הפאות שלי הן משולשים". מי אני?',o:['פירמידה משולשת','פירמידה מרובעת','מנסרה משולשת','תיבה'],ex:'בפירמידה משולשת גם הבסיס משולש – 4 פאות משולשות.'},
+{t:'poly',s:'count',src:G(13,'7'),q:'"יש לי 6 פאות שהן מלבנים". מי אני?',o:['תיבה','פירמידה משושה','מנסרה משושה','פירמידה מחומשת'],ex:'תיבה – 6 פאות מלבניות.'},
+{t:'poly',s:'count',src:G(13,'7'),q:'"יש לי 2 פאות בצורת משושה, ויתר הפאות מלבנים". מי אני?',o:['מנסרה משושה','פירמידה משושה','קובייה','פירמידה מרובעת'],ex:'שני בסיסים משושים ומלבנים ביניהם – מנסרה משושה (8 פאות).'},
+{t:'poly',s:'parts',src:G(26,'10'),q:'חותכים פירמידה משושה במקביל לבסיס. איזו צורה מתקבלת בחתך?',o:['משושה','משולש','עיגול','ריבוע'],ex:'חיתוך במקביל לבסיס נותן צורה זהה לבסיס, רק קטנה יותר – משושה.'},
+{t:'poly',s:'net',src:G(24,'8ג'),q:'מהי פריסה של פירמידה?',o:['צורה שאפשר לקפל אותה ולקבל פירמידה','התמונה של הפירמידה מלמעלה','הבסיס של הפירמידה','החתך של הפירמידה'],ex:'פריסה = צורה שטוחה שמקפלים ומקבלים את הגוף.'},
+{t:'poly',s:'net',src:G(25,'9'),f:net(4,4),q:'האם זו פריסה של פירמידה? אם כן – איזו?',o:['כן, פירמידה מרובעת','כן, פירמידה משולשת','לא, חסרים משולשים','לא, זו פריסה של קובייה'],ex:'ריבוע (בסיס) ו-4 משולשים – אחד על כל צלע. מקפלים – פירמידה מרובעת.'},
+{t:'poly',s:'net',src:G(30,'5'),f:net(5,4),q:'האם זו פריסה של פירמידה?',o:['לא – לבסיס 5 צלעות אבל יש רק 4 משולשים','כן, פירמידה מחומשת','כן, פירמידה מרובעת','כן, פירמידה משולשת'],ex:'לפירמידה מחומשת צריך 5 משולשים – אחד לכל צלע בבסיס. כאן חסר משולש.'},
+{t:'poly',s:'net',src:G(30,'5'),f:net(6,6),q:'איזו פירמידה תתקבל מהפריסה?',o:['פירמידה משושה','פירמידה מחומשת','מנסרה משושה','פירמידה מתומנת'],ex:'בסיס משושה ו-6 משולשים – פירמידה משושה.'},
+{t:'poly',s:'net',src:G(30,'5'),f:coneNet(),q:'האם זו פריסה של פירמידה?',o:['לא – זו פריסה של חרוט','כן, פירמידה עגולה','כן, פירמידה משולשת'],ex:'עיגול וגזרה מעוקלת – כך נראית פריסה של חרוט. בפירמידה כל החלקים מצולעים.'},
+{t:'poly',s:'net',src:G(25,'9'),f:net(3,3),q:'איזה גוף יתקבל מקיפול הפריסה (4 משולשים)?',o:['פירמידה משולשת','פירמידה מרובעת','מנסרה משולשת','אף גוף'],ex:'משולש בסיס ו-3 משולשים על צלעותיו – פירמידה משולשת (כל 4 הפאות משולשים).'},
+{t:'poly',s:'net',src:X,q:'בפריסה של פירמידה יש מתומן ועוד כמה משולשים. כמה משולשים צריכים להיות בה?',a:'8',ex:'משולש אחד על כל צלע של הבסיס: 8.'}
+];
+
+/* ================= APP ================= */
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
+(function(){const seen={};QS.forEach(q=>{let id=q.t+'-'+hash(q.q+'|'+(q.c||'')+'|'+q.src);while(seen[id])id+='x';seen[id]=1;q.id=id;});})();
+const TOPIC=Object.fromEntries(TOPICS.map(t=>[t.k,t]));
+const LS='nili-math-1611-v1';
+function load(){try{return JSON.parse(localStorage.getItem(LS))||{};}catch(e){return {};}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
+let DB=load(); DB.p=DB.p||{}; DB.pref=DB.pref||{};
+const pref=DB.pref;
+pref.sel=pref.sel||TOPICS.map(t=>t.k);
+pref.off=pref.off||{};
+pref.len=pref.len||20; if(pref.shuf===undefined) pref.shuf=true;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function avail(){return QS.filter(q=>pref.sel.includes(q.t)&&!(pref.off[q.t]||[]).includes(q.s));}
+function mistakes(){return QS.filter(q=>DB.p[q.id]&&DB.p[q.id].last===0);}
+const app=document.getElementById('app');
+let S=null; // session
+
+function home(){
+  S=null;
+  let h='<h1>תרגול למבחן במתמטיקה – נילי</h1><p class="sub">מבחן ביום שני, <bdi dir="ltr">16.11.26</bdi>. בחרי נושאים והתחילי לתרגל.</p>';
+  h+='<div class="row"><button class="link" id="all">סמני הכול</button> · <button class="link" id="none">נקי הכול</button></div>';
+  TOPICS.forEach(t=>{
+    const qs=QS.filter(q=>q.t===t.k), done=qs.filter(q=>DB.p[q.id]&&DB.p[q.id].ok).length;
+    const on=pref.sel.includes(t.k);
+    h+='<div class="card"><label class="topic-head"><input type="checkbox" data-t="'+t.k+'"'+(on?' checked':'')+'><span class="topic-name">'+t.name+'</span><span class="small">'+qs.length+' שאלות</span></label>';
+    h+='<div class="topic-src">'+srcHtml(t.src)+'</div>';
+    h+='<div class="chips">';
+    Object.entries(t.chips).forEach(([ck,cn])=>{const n=qs.filter(q=>q.s===ck).length;const off=(pref.off[t.k]||[]).includes(ck);
+      h+='<button class="chip'+(!off&&on?' on':'')+'" data-t="'+t.k+'" data-c="'+ck+'">'+cn+' <span class="n">('+n+')</span></button>';});
+    h+='</div><div class="bar"><i style="width:'+Math.round(100*done/qs.length)+'%"></i></div><div class="bar-l">נפתרו נכון בניסיון ראשון: '+done+' מתוך '+qs.length+'</div></div>';
+  });
+  const av=avail().length, mi=mistakes().length;
+  h+='<div class="card"><div class="avail">'+av+' שאלות זמינות</div>';
+  h+='<div class="row">אורך התרגול: <span class="seg">'+[10,20,40,0].map(n=>'<button data-len="'+n+'" class="'+(pref.len===n?'on':'')+'">'+(n||'הכול')+'</button>').join('')+'</span></div>';
+  h+='<div class="row"><label><input type="checkbox" id="shuf"'+(pref.shuf?' checked':'')+'> ערבוב סדר השאלות</label></div>';
+  h+='<div class="row"><button class="btn" id="go"'+(av?'':' disabled')+'>התחילי לתרגל</button>';
+  h+='<button class="btn ghost" id="mis"'+(mi?'':' disabled')+'>תרגול רק של הטעויות ('+mi+')</button></div>';
+  h+='<div class="row"><button class="link" id="reset">איפוס ההתקדמות</button></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('input[data-t]').forEach(el=>el.onchange=()=>{const k=el.dataset.t;pref.sel=el.checked?[...new Set([...pref.sel,k])]:pref.sel.filter(x=>x!==k);save();home();});
+  app.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{const t=el.dataset.t,c=el.dataset.c;
+    if(!pref.sel.includes(t)){pref.sel.push(t);pref.off[t]=Object.keys(TOPIC[t].chips).filter(x=>x!==c);}
+    else{const o=pref.off[t]||[];pref.off[t]=o.includes(c)?o.filter(x=>x!==c):[...o,c];
+      if(pref.off[t].length===Object.keys(TOPIC[t].chips).length){pref.sel=pref.sel.filter(x=>x!==t);pref.off[t]=[];}}
+    save();home();});
+  app.querySelector('#all').onclick=()=>{pref.sel=TOPICS.map(t=>t.k);pref.off={};save();home();};
+  app.querySelector('#none').onclick=()=>{pref.sel=[];save();home();};
+  app.querySelectorAll('[data-len]').forEach(el=>el.onclick=()=>{pref.len=+el.dataset.len;save();home();});
+  app.querySelector('#shuf').onchange=e=>{pref.shuf=e.target.checked;save();};
+  app.querySelector('#go').onclick=()=>{let qs=avail();if(pref.shuf)qs=shuffle(qs);if(pref.len)qs=qs.slice(0,pref.len);start(qs);};
+  app.querySelector('#mis').onclick=()=>start(shuffle(mistakes()));
+  app.querySelector('#reset').onclick=()=>{if(confirm('למחוק את כל ההתקדמות?')){DB.p={};save();home();}};
+  window.scrollTo(0,0);
+}
+
+function start(qs){S={qs:qs,i:0,score:0,wrong:[]};show();}
+
+function show(){
+  const q=S.qs[S.i];
+  S.cur={tries:0,done:false,order:null};
+  if(q.o){const idx=q.o.map((_,i)=>i);S.cur.order=q.keep?idx:shuffle(idx);}
+  const t=TOPIC[q.t];
+  let h='<div class="top"><button class="link" id="back">→ לבחירת נושאים</button><span class="small">שאלה '+(S.i+1)+' מתוך '+S.qs.length+' · נכון בניסיון ראשון: '+S.score+'</span></div>';
+  h+='<div class="card"><div><span class="tag">'+t.name+' · '+t.chips[q.s]+'</span><span class="src">'+srcHtml(q.src)+'</span></div>';
+  if(q.c) h+='<div class="ctx">'+M(q.c)+'</div>';
+  if(q.f) h+='<div class="figwrap">'+q.f+'</div>';
+  h+='<div class="q">'+M(q.q)+'</div>';
+  if(q.o){h+='<div class="opts">'+S.cur.order.map(i=>'<button class="opt" data-i="'+i+'">'+M(q.o[i])+'</button>').join('')+'</div>';}
+  else{h+='<div class="ans-row"><input id="inp" dir="ltr" inputmode="text" autocomplete="off" placeholder="תשובה"><button class="btn" id="chk">בדיקה</button></div>';}
+  h+='<div id="fb"></div><div id="nx"></div></div>';
+  app.innerHTML=h;
+  app.querySelector('#back').onclick=home;
+  if(q.o) app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerMC(+b.dataset.i,b));
+  else{const inp=app.querySelector('#inp');app.querySelector('#chk').onclick=answerNum;setTimeout(()=>inp.focus(),30);}
+  window.scrollTo(0,0);
+}
+function correctIdx(q){return q.k||0;}
+function answerMC(i,btn){
+  const q=S.qs[S.i];if(S.cur.done)return;
+  if(i===correctIdx(q)){btn.classList.add('ok');finish(true);}
+  else{btn.classList.add('bad');btn.disabled=true;S.cur.tries++;
+    if(S.cur.tries>=2)finish(false);else tryAgain();}
+}
+function answerNum(){
+  const q=S.qs[S.i];if(S.cur.done)return;
+  const inp=app.querySelector('#inp');const v=parseNum(inp.value);
+  if(isNaN(v)){document.getElementById('fb').innerHTML='<div class="fb warn">כתבי מספר – אפשר גם שבר, למשל <bdi dir="ltr">3/5</bdi>, או מספר מעורב, למשל <bdi dir="ltr">1 1/2</bdi></div>';return;}
+  let ok;
+  if(q.r) ok=v>q.r[0]+1e-9&&v<q.r[1]-1e-9;
+  else ok=Math.abs(v-parseNum(q.a))<(q.tol||1e-6);
+  if(ok)finish(true);else{S.cur.tries++;if(S.cur.tries>=2)finish(false);else{tryAgain();inp.select();}}
+}
+function tryAgain(){
+  document.getElementById('fb').innerHTML='<div class="fb bad">לא נכון. נסי שוב <button class="link" id="reveal" style="margin-right:10px">הראו לי את התשובה</button></div>';
+  document.getElementById('reveal').onclick=()=>finish(false);
+}
+function answerHtml(q){
+  if(q.o) return M(q.o[correctIdx(q)]);
+  if(q.show) return M(q.show);
+  return M(fmtAns(q.a));
+}
+function finish(ok){
+  const q=S.qs[S.i];S.cur.done=true;
+  const first=ok&&S.cur.tries===0;
+  if(first)S.score++;else S.wrong.push(q);
+  const rec=DB.p[q.id]||{};rec.n=(rec.n||0)+1;if(first)rec.ok=1;rec.last=first?1:0;DB.p[q.id]=rec;save();
+  if(q.o){app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.i===correctIdx(q))b.classList.add('ok');});}
+  else{const inp=app.querySelector('#inp');inp.disabled=true;app.querySelector('#chk').disabled=true;}
+  let h='';
+  if(ok) h+='<div class="fb ok">'+(first?'נכון! 🎉':'נכון, בניסיון השני 👍')+(q.r?' &nbsp;<span class="small">('+M(q.show)+')</span>':'')+'</div>';
+  else h+='<div class="fb reveal">התשובה הנכונה: <b>'+answerHtml(q)+'</b></div>';
+  if(q.ex) h+='<div class="ex"><b>הסבר: </b>'+M(q.ex)+'</div>';
+  document.getElementById('fb').innerHTML=h;
+  const last=S.i===S.qs.length-1;
+  document.getElementById('nx').innerHTML='<button class="btn" id="next">'+(last?'לסיכום':'לשאלה הבאה ←')+'</button>';
+  document.getElementById('next').onclick=next;
+  document.getElementById('next').focus({preventScroll:true});
+}
+function next(){if(S.i<S.qs.length-1){S.i++;show();}else end();}
+function end(){
+  const n=S.qs.length,pc=n?Math.round(100*S.score/n):0;
+  let h='<div class="card" style="text-align:center"><h1>סיימת! '+(pc>=85?'🌟':pc>=60?'💪':'📚')+'</h1>';
+  h+='<div class="score-big"><bdi dir="ltr">'+S.score+' / '+n+'</bdi></div><div>'+pc+'% נכון בניסיון הראשון</div>';
+  h+='<div class="row" style="justify-content:center;margin-top:16px">';
+  if(S.wrong.length) h+='<button class="btn" id="rw">תרגול חוזר של הטעויות ('+S.wrong.length+')</button>';
+  h+='<button class="btn ghost" id="hm">→ לבחירת נושאים</button></div></div>';
+  app.innerHTML=h;
+  const rw=document.getElementById('rw');if(rw)rw.onclick=()=>start(shuffle(S.wrong));
+  document.getElementById('hm').onclick=home;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!S||!S.cur)return;
+  const nx=document.getElementById('next');
+  if(nx){e.preventDefault();nx.click();return;}
+  const chk=document.getElementById('chk');
+  if(chk&&!chk.disabled){e.preventDefault();answerNum();}
+});
+home();
+</script>
+</body>
+</html>
