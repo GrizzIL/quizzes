@@ -15,10 +15,15 @@
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
 main{max-width:640px;margin:0 auto;padding:20px 14px 40px}
 h1{font-size:1.7rem;margin:.1em 0 .9em}
-.kid{margin-bottom:28px}
+html{scroll-behavior:smooth}
+.jump{display:flex;gap:10px;margin:0 0 22px}
+.jump a{flex:1;text-align:center;padding:12px;border-radius:12px;font-size:1.15rem;font-weight:700;text-decoration:none;background:var(--k);color:var(--on-k)}
+.jump a:active{opacity:.8}
+.kid{margin-bottom:28px;scroll-margin-top:12px}
 .kid h2{font-size:1.35rem;margin:0 0 12px;padding:8px 14px;border-radius:12px;color:var(--on-k);background:var(--k)}
 .nili{--k:var(--nili);--ks:var(--nili-soft)}
 .alon{--k:var(--alon);--ks:var(--alon-soft)}
+section.alon{min-height:calc(100vh - 24px)}
 .test{background:var(--card);border:1px solid var(--bd);border-inline-start:6px solid var(--k);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .test h3{font-size:1.1rem;margin:0}
@@ -33,8 +38,9 @@ h1{font-size:1.7rem;margin:.1em 0 .9em}
 <body>
 <main>
 <h1>תרגול למבחנים</h1>
+<nav class="jump"><a class="nili" href="#nili">נילי</a><a class="alon" href="#alon">אלון</a></nav>
 
-<section class="kid nili">
+<section class="kid nili" id="nili">
 <h2>נילי</h2>
 
 <div class="test"><div class="top"><h3>מדעים – מערכות טכנולוגיות</h3><span class="date"><bdi dir="ltr">23.12.26</bdi></span></div>
@@ -53,7 +59,7 @@ h1{font-size:1.7rem;margin:.1em 0 .9em}
 <div class="links"><a class="p" href="nili-english-practice.html">תרגול</a></div></div>
 </section>
 
-<section class="kid alon">
+<section class="kid alon" id="alon">
 <h2>אלון</h2>
 
 <div class="test"><div class="top"><h3>פיזיקה – תאוצה</h3><span class="date"><bdi dir="ltr">20.12.26</bdi></span></div>
