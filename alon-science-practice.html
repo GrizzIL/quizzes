@@ -118,6 +118,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 .pt-in .pt{grid-template-columns:16px repeat(18,minmax(38px,1fr));min-width:738px}
 .pt-hint{display:none;font-size:.88rem;color:var(--muted)}
 @media(max-width:800px){.pt-hint{display:block}}
+.pt-c span.lg{font-size:7px;letter-spacing:-.2px}
 
 .photo{background:#fff;border-radius:10px;padding:6px;max-width:100%;height:auto}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:9}
@@ -200,25 +201,25 @@ function wordMatch(inp,list){
 }
 
 /* ================= periodic table (groups 1-8 as in the book, metals / non-metals colours as on p. 35) ================= */
-const PT_SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra'.split(' ');
-const PT_HE={H:'מימן',He:'הליום',Li:'ליתיום',Be:'בריליום',B:'בור',C:'פחמן',N:'חנקן',O:'חמצן',F:'פלואור',Ne:'ניאון',Na:'נתרן',Mg:'מגנזיום',Al:'אלומיניום',Si:'צורן',P:'זרחן',S:'גפרית',Cl:'כלור',Ar:'ארגון',K:'אשלגן',Ca:'סידן',Sc:'סקנדיום',Ti:'טיטניום',V:'ונדיום',Cr:'כרום',Mn:'מנגן',Fe:'ברזל',Co:'קובלט',Ni:'ניקל',Cu:'נחושת',Zn:'אבץ',Ga:'גליום',Ge:'גרמניום',As:'ארסן',Se:'סלניום',Br:'ברום',Kr:'קריפטון',Rb:'רובידיום',Sr:'סטרונציום',Ag:'כסף',Cd:'קדמיום',Sn:'בדיל',I:'יוד',Xe:'קסנון',Cs:'צסיום',Ba:'בריום',W:'טונגסטן',Pt:'פלטינה',Au:'זהב',Hg:'כספית',Pb:'עופרת',At:'אסטטין',Rn:'רדון',Fr:'פרנציום',Ra:'רדיום'};
+const PT_SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr'.split(' ');
+const PT_HE={H:'מימן',He:'הליום',Li:'ליתיום',Be:'בריליום',B:'בור',C:'פחמן',N:'חנקן',O:'חמצן',F:'פלואור',Ne:'ניאון',Na:'נתרן',Mg:'מגנזיום',Al:'אלומיניום',Si:'צורן',P:'זרחן',S:'גפרית',Cl:'כלור',Ar:'ארגון',K:'אשלגן',Ca:'סידן',Sc:'סקנדיום',Ti:'טיטניום',V:'ונדיום',Cr:'כרום',Mn:'מנגן',Fe:'ברזל',Co:'קובלט',Ni:'ניקל',Cu:'נחושת',Zn:'אבץ',Ga:'גליום',Ge:'גרמניום',As:'ארסן',Se:'סלניום',Br:'ברום',Kr:'קריפטון',Rb:'רובידיום',Sr:'סטרונציום',Ag:'כסף',Cd:'קדמיום',Sn:'בדיל',I:'יוד',Xe:'קסנון',Cs:'צסיום',Ba:'בריום',W:'טונגסטן',Pt:'פלטינה',Au:'זהב',Hg:'כספית',Pb:'עופרת',At:'אסטטין',Rn:'רדון',Fr:'פרנציום',Ra:'רדיום',Y:'איטריום',Zr:'זירקוניום',Nb:'ניאוביום',Mo:'מוליבדן',Tc:'טכנציום',Ru:'רותניום',Rh:'רודיום',Pd:'פלדיום',In:'אינדיום',Sb:'אנטימון',Te:'טלור',Hf:'הפניום',Ta:'טנטלום',Re:'רניום',Os:'אוסמיום',Ir:'אירידיום',Tl:'תליום',Bi:'ביסמוט',Po:'פולוניום',La:'לנתן',Ce:'צריום',Pr:'פרסאודימיום',Nd:'ניאודימיום',Pm:'פרומתיום',Sm:'סמריום',Eu:'אירופיום',Gd:'גדוליניום',Tb:'טרביום',Dy:'דיספרוסיום',Ho:'הולמיום',Er:'ארביום',Tm:'תוליום',Yb:'איטרביום',Lu:'לוטציום',Ac:'אקטיניום',Th:'תוריום',Pa:'פרוטקטיניום',U:'אורניום',Np:'נפטוניום',Pu:'פלוטוניום',Am:'אמריציום',Cm:'קוריום',Bk:'ברקליום',Cf:'קליפורניום',Es:'איינשטייניום',Fm:'פרמיום',Md:'מנדלביום',No:'נובליום',Lr:'לורנציום'};
 const PT_NON=new Set('H He B C N O F Ne Si P S Cl Ar As Se Br Kr Te I Xe At Rn'.split(' '));
-function ptPos(n){ // [row, col] in the 18-column layout; null = lanthanides
+function ptPos(n){ // [row, col] in the 18-column layout; rows 8-9 = the two bottom rows
   if(n===1)return [1,1]; if(n===2)return [1,18];
   if(n<=10)return [2,n<=4?n-2:n+8]; if(n<=18)return [3,n<=12?n-10:n];
   if(n<=36)return [4,n-18]; if(n<=54)return [5,n-36];
-  if(n<=56)return [6,n-54]; if(n<=71)return null; if(n<=86)return [6,n-68];
-  return [7,n-86];
+  if(n<=56)return [6,n-54]; if(n<=71)return [8,n-54]; if(n<=86)return [6,n-68];
+  if(n<=88)return [7,n-86]; return [9,n-86];
 }
 function ptable(){
   let h='<div class="pt-scroll"><div class="pt" dir="ltr">';
   const gl={1:1,2:2,13:3,14:4,15:5,16:6,17:7,18:8};
   for(const c in gl)h+='<div class="pt-g" style="grid-row:1;grid-column:'+(+c+1)+'">'+gl[c]+'</div>';
   for(let r=1;r<=7;r++)h+='<div class="pt-g" style="grid-column:1;grid-row:'+(r+1)+'">'+r+'</div>';
-  PT_SYM.forEach((s,i)=>{const p=ptPos(i+1);if(!p)return;
-    const f=s==='H'?'':p[1]===1?' alk':p[1]===17?' hal':p[1]===18?' nob':'';
-    h+='<div class="pt-c '+(PT_NON.has(s)?'non':'met')+f+'" style="grid-row:'+(p[0]+1)+';grid-column:'+(p[1]+1)+'"><i>'+(i+1)+'</i><b>'+s+'</b><span>'+(PT_HE[s]||'&nbsp;')+'</span></div>';});
-  h+='<div class="pt-c gap" style="grid-row:7;grid-column:4"><b>57–71</b></div></div></div>';
+  PT_SYM.forEach((s,i)=>{const p=ptPos(i+1);
+    const f=s==='H'||p[0]>7?'':p[1]===1?' alk':p[1]===17?' hal':p[1]===18?' nob':'';
+    h+='<div class="pt-c '+(PT_NON.has(s)?'non':'met')+f+'" style="grid-row:'+(p[0]+1)+';grid-column:'+(p[1]+1)+'"><i>'+(i+1)+'</i><b>'+s+'</b><span'+(PT_HE[s].length>8?' class="lg"':'')+'>'+PT_HE[s]+'</span></div>';});
+  h+='<div class="pt-c gap" style="grid-row:7;grid-column:4"><b>57–71</b></div><div class="pt-c gap" style="grid-row:8;grid-column:4"><b>89–103</b></div></div></div>';
   h+='<div class="pt-key"><span class="kk"><span class="k met"></span>מתכות</span> <span class="kk"><span class="k non"></span>אל־מתכות</span> <span class="kk"><span class="k alk"></span>טור 1 – מתכות אלקליות</span> <span class="kk"><span class="k hal"></span>טור 7 – הלוגנים</span> <span class="kk"><span class="k nob"></span>טור 8 – גזים אצילים</span> </div>';
   return h;
 }
