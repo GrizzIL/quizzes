@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>מפת לגו 48 על 48</title>
+<meta name="claude:search" content="A phone tool for building a 48 by 48 brick mosaic portrait. It highlights one row or column at a time, dims the rest, lists the studs to place by colour and count, and remembers which rows are done. Pinch to zoom, drag to move. Hebrew interface on a blue ground; also a lego map, pixel art guide or brick pattern reader.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0b4f94;--deep:#083b70;--ink:#fff;--soft:#d3e5f7;--hot:#ff5a36;--sun:#fac80b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@supports(height:100dvh){body{height:100dvh}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Rubik","Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--deep);border:0;border-radius:10px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 16px}
+h1{font-size:20px;line-height:1.1;margin:0}
+#prog{color:var(--soft)}
+.bar{display:flex;gap:6px}
+#axis{background:var(--deep);border-radius:10px}
+#axis button{padding:0 14px}
+#axis [aria-pressed=true]{background:#fff;color:#083b70;font-weight:600}
+.bar svg{width:22px;height:22px;display:block;margin:auto;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+footer{background:var(--deep);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px))}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2{margin:0;font-size:26px;line-height:1.1}
+#hint{color:var(--soft);font-size:15px}
+#runs{display:flex;gap:8px;overflow-x:auto;padding:10px 3px;margin:0 -3px}
+#runs button{flex:none;background:none;padding:0;width:66px;font-size:13px;line-height:1.25;color:var(--soft)}
+#runs b{display:grid;place-items:center;height:44px;border-radius:8px;font-size:24px;box-shadow:inset 0 0 0 1px #ffffff59;margin-bottom:3px}
+#runs [aria-pressed=true]{color:#fff;font-weight:600}
+#runs [aria-pressed=true] b{outline:3px solid var(--hot);outline-offset:-1px}
+#runs span{display:block}
+.nav{display:grid;grid-template-columns:1fr 1.9fr 1fr;gap:8px}
+.nav button{background:var(--bg);min-height:52px;font-weight:600}
+.nav #done{background:var(--sun);color:#1a1a1a;font-size:18px}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:480px){header{padding:8px 10px;gap:8px}h1{font-size:18px}.bar{gap:4px}#axis button{padding:0 8px}}
+</style></head><body>
+<header>
+ <div><h1>מפת לגו</h1><div id="prog"></div></div>
+ <div class="bar" id="axis"><button id="byrow">שורות</button><button id="bycol">עמודות</button></div>
+ <div class="bar" dir="ltr">
+  <button id="out" aria-label="הקטנה"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="fit" aria-label="כל התמונה"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="in" aria-label="הגדלה"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ </div>
+</header>
+<main><canvas id="c" tabindex="0" aria-label="תמונת הלגו. נגיעה בוחרת שורה או עמודה, גרירה מזיזה, שתי אצבעות מגדילות"></canvas></main>
+<footer>
+ <div class="head" aria-live="polite"><h2 id="name"></h2><span id="hint"></span></div>
+ <div id="runs" dir="ltr"></div>
+ <div class="nav" dir="ltr"><button id="prev"></button><button id="done" dir="rtl"></button><button id="next"></button></div>
+</footer>
+<script>
+{
+const MAP=["444210001111000111111111222221110000000000000001",
+"444210001110010011222222222221111000000000000002",
+"440110000100001112222222222222111000000000000002",
+"400101010000000122222222222222111000000000000004",
+"000110010000000122222222222222211000000000000000",
+"000201000000000122222222222211111100000000000000",
+"000011010000001222222222221111110110000000000000",
+"000410110011112232333222111222221111000000000000",
+"004411101222233333332211122222222221100000001100",
+"044410113333333333222212211221210221100000011220",
+"444011133322223333222210122211111122010000011224",
+"440011133211122333222112213100101222111000011124",
+"440001032222222233221112133111111111111000012114",
+"444001033322211233221111112222012111111100112114",
+"044403132011001122312111222222222211111111112110",
+"004443133222111222221111122232222211111111111110",
+"000443333231112123222021222332222211111111011100",
+"000043323322222333221111222332322111111111111100",
+"000004323333222223221111223333322221111111110000",
+"000000123332223333221110122333312222111111110000",
+"400000123332223333221111102231222222211111222004",
+"440000023332233333322221122223332222211110000044",
+"044000023333222233322222122222222222221110000444",
+"004400003333222232222222222222222222221121004440",
+"004400003322222222322222222222222222221121004440",
+"044000003100222233333322222222122322222121100444",
+"440000003332223333333222211000222322222121100044",
+"400000044332223333322221202012222322221111100004",
+"000000444332222221233222201122222222221110000000",
+"000004440232222112332222212222222222221110000000",
+"000044400033223333222222222222222222221100000000",
+"000444000003323333333322222222222222211100000000",
+"004440000003333333332222222222222222111110000000",
+"044400000044333333322222222222222222111110000000",
+"444000000444133333333333222222222221111110000000",
+"440000004444413333333333222222222111221110000000",
+"440000004444443233333333222222211112222110000000",
+"444000000444441233333322222222212222222100000000",
+"044400000044401333333222222222222222222100000000",
+"004440000004000333332222222222222222221100000000",
+"000444000000011333333333332222222222221100000000",
+"000044400000002333333333333222222222211000000000",
+"000004440000202223333333333333332322220000000000",
+"000000444002103223333333332333332222000000000000",
+"400000044422013333333333333333321000000000000000",
+"440000004422013323333333333322210000000000000000",
+"444000000421013223333333333222222000000000000000",
+"444400000020022113333333333222222200000000000000"];
+// digit -> colour, Hebrew name, text colour on it
+const COL=[['#0a0a0a','שחור','#fff'],['#565656','אפור כהה','#fff'],['#a0a0a0','אפור בהיר','#000'],['#ffffff','לבן','#000'],['#fac80b','צהוב','#000']];
+const N=48,R=30,MAX=60,KEY='lego-map-1',$=i=>document.getElementById(i);
+let S={axis:'row',row:0,col:0,done:{row:[],col:[]}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.done)S=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cv=$('c'),g=cv.getContext('2d');
+let W=0,H=0,cell=0,ox=0,oy=0,run=-1,runs=[];
+const cur=()=>S[S.axis],at=(r,c)=>+MAP[r][c];
+const fitCell=()=>Math.max(3,Math.min(W-R-8,H-R-8)/N);
+function clamp(){
+  const b=cell*N,f=(o,v)=>b<=v?(v-b)/2:Math.min(0,Math.max(v-b,o));
+  ox=f(ox,W-R);oy=f(oy,H-R);
+}
+function zoom(k,x=R+(W-R)/2,y=R+(H-R)/2){
+  const n=Math.min(MAX,Math.max(fitCell(),cell*k)),q=n/cell;
+  ox=x-R-(x-R-ox)*q;oy=y-R-(y-R-oy)*q;cell=n;clamp();draw();
+}
+function reveal(){ // bring the current line (and run) into view
+  const see=(o,v,a,b)=>{const s=o+a*cell,e=o+b*cell;return s>=0&&e<=v?o:v/2-(a+b)/2*cell};
+  const i=cur(),r=runs[run];
+  if(S.axis==='row'){oy=see(oy,H-R,i,i+1);if(r)ox=see(ox,W-R,r.a,r.b)}
+  else{ox=see(ox,W-R,i,i+1);if(r)oy=see(oy,H-R,r.a,r.b)}
+  clamp();
+}
+function draw(){
+  const d=Math.min(3,devicePixelRatio||1),i=cur(),isRow=S.axis==='row',sel=runs[run];
+  g.setTransform(d,0,0,d,0,0);g.direction='ltr';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#0b4f94';g.fillRect(0,0,W,H);
+  g.save();g.beginPath();g.rect(R,R,W-R,H-R);g.clip();g.translate(R+ox,R+oy);
+  const c0=Math.max(0,Math.floor(-ox/cell)),c1=Math.min(N,Math.ceil((W-R-ox)/cell));
+  const r0=Math.max(0,Math.floor(-oy/cell)),r1=Math.min(N,Math.ceil((H-R-oy)/cell));
+    for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){
+    const k=at(r,c),x=c*cell,y=r*cell,line=(isRow?r:c)===i,p=isRow?c:r;
+    g.fillStyle=COL[k][0];g.fillRect(x,y,cell+.5,cell+.5);
+    if(cell>=11){g.beginPath();g.arc(x+cell/2,y+cell/2,cell*.33,0,7);g.lineWidth=Math.max(1,cell*.05);
+      g.strokeStyle=k<2?'#ffffff50':'#00000040';g.stroke()}
+    if(!line){g.fillStyle='rgba(150,185,220,.58)';g.fillRect(x,y,cell+.5,cell+.5)}
+    else{
+      if(sel&&(p<sel.a||p>=sel.b)){g.fillStyle='rgba(150,185,220,.45)';g.fillRect(x,y,cell+.5,cell+.5)}
+      if(cell>=17){const u=runs.find(u=>p<u.b);g.fillStyle=COL[k][2];g.font=`600 ${cell*.42}px Rubik,Arial`;g.fillText(p-u.a+1,x+cell/2,y+cell/2+1)}
+    }
+  }
+  for(let n=0;n<=N;n+=8){g.fillStyle=n%16?'#0b4f9466':'#0b4f94';const t=n%16?1:2;
+    g.fillRect(n*cell-t/2,0,t,N*cell);g.fillRect(0,n*cell-t/2,N*cell,t)}
+  g.strokeStyle='#ff5a36';g.lineWidth=3;
+  const a=sel?sel.a:0,b=sel?sel.b:N;
+  isRow?g.strokeRect(a*cell,i*cell-1,(b-a)*cell,cell+2):g.strokeRect(i*cell-1,a*cell,cell+2,(b-a)*cell);
+  g.restore();
+  ruler(true,isRow?-1:i,S.done.col);ruler(false,isRow?i:-1,S.done.row);
+  g.fillStyle='#083b70';g.fillRect(0,0,R,R);
+}
+function ruler(top,act,done){
+  const o=top?ox:oy,len=top?W:H,step=cell>=19?1:cell>=11?4:8;
+  g.fillStyle='#083b70';top?g.fillRect(R,0,W-R,R):g.fillRect(0,R,R,H-R);
+  g.save();g.beginPath();top?g.rect(R,0,W-R,R):g.rect(0,R,R,H-R);g.clip();
+  const put=(n,on)=>{const p=R+o+(n+.5)*cell;if(p<R-20||p>len+20)return;
+    const x=top?p:R/2,y=top?R/2:p;
+    if(on){g.fillStyle='#ff5a36';g.fillRect(x-14,y-10,28,20)}
+    g.fillStyle=on?'#1a0600':'#fff';g.font=`${on?700:500} ${on?15:13}px Rubik,Arial`;g.fillText(n+1,x,y+1)};
+  for(const n of done){const p=R+o+n*cell;g.fillStyle='#fac80b';top?g.fillRect(p,R-4,cell+.5,4):g.fillRect(R-4,p,4,cell+.5)}
+  for(let n=step-1;n<N;n+=step)if(act<0||n===act||Math.abs(n-act)*cell>21||step===1&&n!==act)put(n,false);
+  if(act>=0)put(act,true);
+  g.restore();
+}
+function panel(){
+  const i=cur(),isRow=S.axis==='row',w=isRow?'שורה':'עמודה',d=S.done[S.axis];
+  runs=[];
+  for(let p=0;p<N;p++){const k=isRow?at(i,p):at(p,i),l=runs[runs.length-1];l&&l.k===k?l.b++:runs.push({k,a:p,b:p+1})}
+  $('name').textContent=`${w} ${i+1}`;
+  $('hint').textContent=isRow?'משמאל לימין':'מלמעלה למטה';
+  $('prog').textContent=`${d.length} מתוך ${N}`;
+  $('byrow').setAttribute('aria-pressed',isRow);$('bycol').setAttribute('aria-pressed',!isRow);
+  $('runs').innerHTML=runs.map((u,n)=>`<button data-n="${n}" aria-pressed="${n===run}"><b style="background:${COL[u.k][0]};color:${COL[u.k][2]}">${u.b-u.a}</b><span dir="rtl">${COL[u.k][1]}</span><span>${u.a+1}${u.b-u.a>1?'–'+u.b:''}</span></button>`).join('');
+  $('prev').textContent=(isRow?'▲\uFE0E ':'◀\uFE0E ')+'הקודמת';$('next').textContent=isRow?'הבאה ▼\uFE0E':'הבאה ▶\uFE0E';
+  $('prev').dir=$('next').dir='ltr';
+  $('prev').disabled=i===0;$('next').disabled=i===N-1;
+  $('done').textContent=d.includes(i)?'ביטול הסימון':'סיימתי ✓';
+}
+function go(i){S[S.axis]=Math.min(N-1,Math.max(0,i));run=-1;save();panel();$('runs').scrollLeft=0;reveal();draw()}
+function pick(n){run=run===n?-1:n;const s=$('runs').scrollLeft;panel();const box=$('runs');box.scrollLeft=s;
+  const b=box.children[n];box.scrollLeft=b.offsetLeft-box.offsetLeft-(box.clientWidth-b.offsetWidth)/2;reveal();draw()}
+$('runs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n)};
+$('prev').onclick=()=>go(cur()-1);$('next').onclick=()=>go(cur()+1);
+$('done').onclick=()=>{const d=S.done[S.axis],i=cur(),x=d.indexOf(i);if(x<0){d.push(i);go(i+1)}else{d.splice(x,1);go(i)}};
+$('byrow').onclick=()=>{S.axis='row';go(S.row)};$('bycol').onclick=()=>{S.axis='col';go(S.col)};
+$('in').onclick=()=>{zoomTo(1.5)};$('out').onclick=()=>{zoom(1/1.5)};
+$('fit').onclick=()=>{cell=fitCell();clamp();draw()};
+function zoomTo(k){ // the + button zooms around the current line
+  const i=cur(),m=run<0?null:(runs[run].a+runs[run].b)/2,mid=(i+.5)*cell;
+  S.axis==='row'?zoom(k,m===null?R:R+ox+m*cell,R+oy+mid):zoom(k,R+ox+mid,m===null?R:R+oy+m*cell);
+  reveal();draw();
+}
+// touch: one finger moves, two fingers zoom, a tap selects
+const P=new Map();let moved=false,last=null;
+const xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const mid=()=>{const v=[...P.values()];return v.length<2?{x:v[0][0],y:v[0][1],d:0}:{x:(v[0][0]+v[1][0])/2,y:(v[0][1]+v[1][1])/2,d:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}if(!P.size)moved=false;P.set(e.pointerId,xy(e));if(P.size>1)moved=true;last=mid()};
+cv.onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,xy(e));const m=mid();
+  if(!moved&&Math.hypot(m.x-last.x,m.y-last.y)<8)return;moved=true;
+  ox+=m.x-last.x;oy+=m.y-last.y;clamp();
+  if(m.d&&last.d)zoom(m.d/last.d,m.x,m.y);else draw();last=m};
+const up=e=>{if(!P.has(e.pointerId))return;const[x,y]=xy(e);P.delete(e.pointerId);if(P.size){last=mid();return}
+  if(moved||e.type==='pointercancel')return;
+  const c=Math.floor((x-R-ox)/cell),r=Math.floor((y-R-oy)/cell),isRow=S.axis==='row',i=isRow?r:c,p=isRow?c:r;
+  if(i<0||i>=N)return;
+  if(i!==cur())go(i);else if(p>=0&&p<N)pick(runs.findIndex(u=>p<u.b))};
+cv.onpointerup=up;cv.onpointercancel=up;
+cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=xy(e);if(e.ctrlKey)zoom(Math.exp(-e.deltaY/200),x,y);else{ox-=e.deltaX;oy-=e.deltaY;clamp();draw()}},{passive:false});
+// Safari: stop pinches outside the picture from zooming the whole page
+document.addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('keydown',e=>{const k=e.key,isRow=S.axis==='row';
+  if(k===(isRow?'ArrowDown':'ArrowRight')){e.preventDefault();go(cur()+1)}
+  if(k===(isRow?'ArrowUp':'ArrowLeft')){e.preventDefault();go(cur()-1)}});
+const ro=new ResizeObserver(()=>{const b=cv.parentElement.getBoundingClientRect(),was=!cell||cell<=fitCell()+.01;W=b.width;H=b.height;
+  const d=Math.min(3,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;
+  if(was||cell<fitCell())cell=fitCell();clamp();reveal();draw()});
+panel();ro.observe(cv.parentElement);
+// keep the phone's screen on while building, where the browser allows it
+const awake=()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').catch(()=>{})};
+addEventListener('pointerup',awake,{once:true});document.addEventListener('visibilitychange',awake);
+}
+</script></body></html>
