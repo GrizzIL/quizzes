@@ -136,7 +136,7 @@ td{font-variant-numeric:tabular-nums}
 .bank div{display:flex; flex-wrap:wrap; gap:6px} .bank span{background:var(--card); border:1.5px solid var(--line); border-radius:8px; padding:0 9px}
 .scene{display:block; width:100%; height:auto; border-radius:12px; margin-bottom:14px}
 #ans.long{width:100%; text-align:left; font-size:1.1rem; resize:vertical}
-.audio audio{width:100%}
+#app audio{width:100%; display:block; margin:6px 0}
 .exams{display:grid; gap:10px; grid-template-columns:repeat(3,1fr); margin-bottom:.6em} .exams button{padding:.7em .3em}
 .pts{border-collapse:collapse; margin:12px 0; direction:ltr} .last-score{font-size:.85rem; display:block; font-weight:400}
 </style>
@@ -621,16 +621,20 @@ function tts(text,slow){
   if(!TTS) return;
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; if(voice) u.voice=voice; u.rate=slow?0.6:0.85; speechSynthesis.speak(u);}catch(e){}
 }
-const SND='nili-english2-audio/', PLAYER=document.createElement('audio');
+const SND='nili-english2-audio/';
 function speak(text,slow){
   const f=AUDIO[text]; if(!f) return tts(text,slow);
-  PLAYER.src=SND+f; PLAYER.defaultPlaybackRate=PLAYER.playbackRate=slow?0.7:1;
-  const r=PLAYER.play(); if(r) r.catch(x=>{ if(x.name!=='NotAllowedError'&&x.name!=='AbortError') tts(text,slow); });
+  const c=clip(f), done=x=>{ if(x&&x.name==='AbortError') return; const m=document.createElement('p'); m.className='hint'; m.textContent='הקול לא התחיל. לחצי על ▶ בנגן. ('+(x&&x.name)+')'; if(!c.parentNode.querySelector('.hint')) c.after(m); };
+  if(!c.isConnected) ($('#after .exp')||$('.q')).after(c);
+  try{ if(c.readyState) c.currentTime=0; }catch(e){}
+  c.defaultPlaybackRate=c.playbackRate=slow?0.7:1;
+  const p=c.play(); if(p) p.catch(done);
 }
 /* ===== listening passages: one player with controls, kept between the questions of a passage ===== */
 let CLIP=null;
 function clip(f){
   if(!CLIP){ CLIP=document.createElement('audio'); CLIP.controls=true; CLIP.preload='auto'; }
+  CLIP.defaultPlaybackRate=CLIP.playbackRate=1;
   if(CLIP.dataset.f!==f){ CLIP.dataset.f=f; CLIP.src=SND+f; }
   return CLIP;
 }
@@ -671,7 +675,7 @@ const $=s=>document.querySelector(s);
 let session=null;
 const LET='אבגדה';
 
-function quiet(){ if(TTS) speechSynthesis.cancel(); PLAYER.pause(); if(CLIP) CLIP.pause(); }
+function quiet(){ if(TTS) speechSynthesis.cancel(); if(CLIP) CLIP.pause(); }
 function inFilter(q,t,sel){ return (t.filters||[]).every(g=>{ const s=sel[g.key]; return !s || (q.f[g.key]||[]).some(x=>s.includes(x)); }); }
 const ACT=()=>stats.neg?Q:Q.filter(q=>q.k!=='neg'&&!q.neg);
 const ptsOf=q=>q.t==='C'&&!stats.neg?3:(q.p||0);
@@ -797,7 +801,7 @@ function renderQ(){
   $('#home').onclick=()=>{ if(confirm('לחזור לבחירת נושאים? התרגול הנוכחי יסתיים.')) renderHome(); };
   if(long) $('#clip').prepend(clip(long));
   else if(q.say){ $('#play').onclick=()=>speak(q.say,false); $('#slow').onclick=()=>speak(q.say,true);
-    if(!HAS_TTS){ $('#play').disabled=true; $('#slow').disabled=true; $('.script').open=true; } else if(q.say.length<80) speak(q.say,false); }
+    if(!HAS_TTS){ $('#play').disabled=true; $('#slow').disabled=true; $('.script').open=true; } else $('.audio').prepend(clip(AUDIO[q.say])); }
   if($('#hear')) $('#hear').onclick=()=>speak(q.hear,true);
   session.tries=0; session.done=false;
   if(q.type==='mc') document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>grade(q,+b.dataset.i,b));
